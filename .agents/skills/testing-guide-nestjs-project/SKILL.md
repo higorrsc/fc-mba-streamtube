@@ -28,7 +28,7 @@ NestJS's DI container makes testing natural — `Test.createTestingModule()` let
 
 **Configured dependency contracts:** When you configure a framework module (`JwtModule.register()`, `ThrottlerModule.forRoot()`, `CacheModule.register()`), that configuration is a contract. The library's tests verify its internals — they cannot verify YOUR config values. Test configured libs with real instances and test-appropriate config.
 
-**NestJS 11 + Jest 30 + ts-jest 29:** The project uses NestJS 11 with Jest 30 and ts-jest 29.2.5. Jest 30 introduces ESM-first defaults — ensure `ts-jest` transform is configured in both unit and E2E jest configs. The `@nestjs/testing` module version 11 provides `Test.createTestingModule()` with full DI support. Note that `overrideProvider()` in the test module builder is the idiomatic way to replace providers without modifying module imports.
+**NestJS 12 + Vitest 4:** The project uses NestJS 12 with Vitest 4 (`vitest.config.ts` and `vitest.config.e2e.ts`) and native ESM (`"type": "module"`). The `@nestjs/testing` module version 12 provides `Test.createTestingModule()` with full DI support. Note that `overrideProvider()` in the test module builder is the idiomatic way to replace providers without modifying module imports.
 
 ## 2. Testing Criteria
 
@@ -108,7 +108,7 @@ When creating or modifying an artifact, read the corresponding guide for the com
 - ❌ **Skip module compilation tests** — TypeScript catches type errors but cannot catch DI wiring errors; a missing import only fails at runtime (see `artifacts/modules.md`)
 - ❌ **Use `repository.delete({})` for cleanup** — throws on empty criteria; use `dataSource.query('DELETE FROM table')` or `repository.clear()` (see `references/gotchas.md`)
 - ❌ **Write mirror tests** — assertions that copy the implementation's return value prove nothing (§2)
-- ❌ **Forget `afterAll(() => app.close())`** — causes Jest to hang on open handles (see `references/gotchas.md`)
+- ❌ **Forget `afterAll(() => app.close())`** — causes Vitest to hang on open handles (see `references/gotchas.md`)
 - ❌ **Mock owned services' internals** — mock at the boundary (the injected service), not internal methods; if you need to mock `private` methods, the unit is too large (see `references/mock-health-rules.md`)
 - ❌ **Skip reproducing `main.ts` global config in E2E** — `Test.createTestingModule()` does NOT execute `main.ts`; global pipes, filters, and interceptors must be applied explicitly (see `references/gotchas.md`)
 - ❌ **Test every DTO rule individually** — one E2E test per endpoint proving `ValidationPipe` rejects bad input is enough; don't test `class-validator` internals (see `artifacts/dtos.md`)
