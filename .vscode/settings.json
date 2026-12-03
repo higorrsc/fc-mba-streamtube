@@ -108,7 +108,9 @@
     "mailpit",
     "Mailpit",
     "nestjs",
+    "parentheticals",
     "prebuild",
-    "prebuilds"
+    "prebuilds",
+    "typeorm"
   ]
 }
