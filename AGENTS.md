@@ -10,7 +10,7 @@ More info in the project overview: [docs/project-plan.md](docs/project-plan.md)
 
 This is a monorepo with two main areas:
 
-- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
+- `nestjs-project/` — Backend API (NestJS 12 (`^12.0.1`), TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
 - `docs/` — Project documentation, architecture diagrams, and planning.
 - `next-frontend/` (Next.js) — not yet initialized
 
@@ -42,7 +42,7 @@ This applies to all environment variables, configuration files, and code that re
 - **Single Responsibility:** each module, service, and function should have a clear, focused responsibility. Re-evaluate adherence at every step — when a module starts owning logic or entities that are not its own (e.g., a service creating an entity from another domain), extract it immediately into the proper module instead of deferring to a later corrective task.
 - **Type Safety:** Strict TypeScript usage across all layers.
 - **Testing:** Strong emphasis on pyramid testing at all levels to ensure reliability and maintainability.
-- **Code Quality:** Use ESLint and Prettier for consistent code style. Code reviews should focus on readability, maintainability, and adherence to best practices.
+- **Code Quality:** Use oxlint and Prettier for consistent code style. Code reviews should focus on readability, maintainability, and adherence to best practices.
 - **Documentation:** Comprehensive docs for architecture, setup, and troubleshooting in `docs/`.
 
 ## Definition of Done (Technical)

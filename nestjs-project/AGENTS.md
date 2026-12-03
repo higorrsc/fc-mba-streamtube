@@ -64,13 +64,20 @@ npm run start:dev                        # Dev server with hot-reload
 npm run build                            # Compile to dist/
 npm run start:prod                       # Run compiled build
 
-npm test                                 # Unit tests
-npm run test:watch                       # Unit tests in watch mode
+npm test                                 # Unit and integration tests (Vitest)
+npm run test:watch                       # Tests in watch mode
 npm run test:cov                         # Coverage report
-npm run test:e2e                         # End-to-end tests (always with --runInBand)
+npm run test:e2e                         # End-to-end tests (fileParallelism: false)
+
+npm run typeorm -- migration:show -d src/database/data-source.ts
+npm run migration:generate -- src/database/migrations/<Name>
+npm run migration:create -- src/database/migrations/<Name>
+npm run migration:run                    # Run pending TypeORM migrations
+npm run migration:revert                 # Revert last TypeORM migration
+npm run seed                             # Build and run database seeds
 
 npx tsc --noEmit                         # Type-check (required before declaring a task done)
-npm run lint                             # ESLint with auto-fix
+npm run lint                             # oxlint --type-aware src/ test/
 npm run format                           # Prettier formatting
 ```
 
@@ -85,11 +92,11 @@ curl http://localhost:3000
 
 ### Test execution
 
-Integration and e2e suites share a single test database. They **must** be run with `--runInBand`:
+Integration and e2e suites share a single test database (`streamtube_test`). They **must** run sequentially (`fileParallelism: false`):
 
 ```bash
-docker compose exec nestjs-api npm test -- --runInBand
-docker compose exec nestjs-api npm run test:e2e   # already configured
+docker compose exec nestjs-api npm test
+docker compose exec nestjs-api npm run test:e2e
 ```
 
 Parallel execution causes FK violations, deadlocks, and cross-suite contamination because suites truncate or seed shared tables concurrently.
@@ -104,7 +111,7 @@ This applies to: `start:dev`, `start:prod`, `test:watch`, and any other persiste
 
 ## Test Type Selection
 
-Choose the suffix by what the test really does, not by where the code under test lives. The suffix is a contract that drives Jest config (`testRegex`, parallelism), CI steps, and reader expectations.
+Choose the suffix by what the test really does, not by where the code under test lives. The suffix is a contract that drives Vitest project routing (`include`, `fileParallelism`), CI steps, and reader expectations.
 
 | Suffix                  | Purpose                                                              | DB / external I/O | Location                |
 | ----------------------- | -------------------------------------------------------------------- | ----------------- | ----------------------- |
@@ -114,16 +121,17 @@ Choose the suffix by what the test really does, not by where the code under test
 
 A test that constructs a `TypeOrmModule.forRoot`, opens a connection, or hits the `db` service **must** be `*.integration-spec.ts`, never `*.spec.ts`. A test that boots the full Nest application and makes HTTP calls **must** be `*.e2e-spec.ts`.
 
-Conventions for **how to write** each kind of test (mocking patterns, AAA structure, override strategies for global guards, etc.) live in `.agents/rules/nestjs-testing.md` and load when you edit a test file.
+Conventions for **how to write** each kind of test (mocking patterns, AAA structure, override strategies for global guards, etc.) live in `.agents/skills/testing-guide-nestjs-project/SKILL.md`.
 
-## Jest Configuration
+## Vitest Configuration
 
-These settings are required in `package.json` (jest config) and `test/jest-e2e.json` for the project's tests to work correctly:
+These settings are configured in `vitest.config.ts` and `vitest.config.e2e.ts` for the project's tests to work correctly:
 
-- `setupFiles: ["dotenv/config"]` — without this, `.env` is not loaded inside the Jest process. `DB_HOST`, `JWT_SECRET`, etc. fall back to undefined or to the host's `localhost`, breaking container-to-container DNS.
-- `testRegex: '.*\\.(spec|integration-spec)\\.ts$'` — covers both unit (`*.spec.ts`) and integration (`*.integration-spec.ts`) suffixes.
-
-Do not add new test-file suffixes; if a new test type is needed, update the regex deliberately.
+- `projects` in `vitest.config.ts`:
+  - `unit` (`**/*.spec.ts`, parallel)
+  - `integration` (`**/*.integration-spec.ts`, `fileParallelism: false`, `env: { NODE_ENV: 'test', DB_NAME: 'streamtube_test' }`)
+- `vitest.config.e2e.ts`: `**/*.e2e-spec.ts`, `fileParallelism: false`, `env: { NODE_ENV: 'test', DB_NAME: 'streamtube_test' }`
+- `nestjs-project/.env` and `nestjs-project/.env.test` define the canonical database and app variables (`DB_HOST=db`, `DB_NAME=streamtube` / `streamtube_test`).
 
 ## Environment File Conventions
 
@@ -152,10 +160,10 @@ NestJS with standard module structure. Source lives in `src/`, compiled output i
 
 ## Code Conventions
 
-- **TypeScript:** `nodenext` module resolution, `ES2023` target, `strictNullChecks` on, `noImplicitAny` off
+- **TypeScript:** `nodenext` module resolution, `ES2023` target, `strict: true`, `strictPropertyInitialization: false`
 - **Decorators:** `emitDecoratorMetadata` + `experimentalDecorators` enabled — required for NestJS DI
 - **Prettier:** single quotes, trailing commas everywhere
-- **ESLint:** `no-explicit-any` allowed; `no-floating-promises` and `no-unsafe-argument` are warnings
+- **Linter:** `oxlint --type-aware src/ test/`
 
 ## REST Conventions
 
