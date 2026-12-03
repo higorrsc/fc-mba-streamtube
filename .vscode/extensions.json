@@ -1,0 +1,55 @@
+{
+  "recommendations": [
+    // ==========================================
+    // TypeScript / JavaScript
+    // ==========================================
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "yoavbls.pretty-ts-errors",
+    "christian-kohler.path-intellisense",
+    // ==========================================
+    // NestJS / Backend
+    // ==========================================
+    "imgildev.vscode-nestjs-snippets-extension",
+    "Prisma.prisma",
+    "humao.rest-client",
+    "orta.vscode-jest",
+    // ==========================================
+    // Next.js / React / Frontend
+    // ==========================================
+    "bradlc.vscode-tailwindcss",
+    "dsznajder.es7-react-js-snippets",
+    "styled-components.vscode-styled-components",
+    // ==========================================
+    // Environment / Configuration
+    // ==========================================
+    "mikestead.dotenv",
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    // ==========================================
+    // Mermaid / Documentation
+    // ==========================================
+    "bpruitt-goddard.mermaid-markdown-syntax-highlighting",
+    "bierner.markdown-mermaid",
+    "yzhang.markdown-all-in-one",
+    "DavidAnson.vscode-markdownlint",
+    // ==========================================
+    // Git / Version Control
+    // ==========================================
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    // ==========================================
+    // Docker / DevOps
+    // ==========================================
+    "ms-azuretools.vscode-containers",
+    "ms-vscode-remote.remote-containers",
+    // ==========================================
+    // Productivity / Code Quality
+    // ==========================================
+    "usernamehw.errorlens",
+    "EditorConfig.EditorConfig",
+    "Gruntfuggly.todo-tree",
+    "aaron-bond.better-comments",
+    "oderwat.indent-rainbow"
+  ]
+}

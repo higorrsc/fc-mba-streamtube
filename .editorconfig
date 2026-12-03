@@ -1,0 +1,60 @@
+
+# EditorConfig - Monorepo NestJS + Next.js
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# JavaScript / TypeScript / JSON
+[*.{js,jsx,ts,tsx,json,jsonc}]
+indent_size = 2
+
+# Frontend styles
+[*.{css,scss,less,html}]
+indent_size = 2
+
+# YAML
+[*.{yml,yaml}]
+indent_size = 2
+
+# Markdown
+[*.md]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# MDX
+[*.mdx]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# Mermaid diagrams
+[*.{mmd,mermaid}]
+indent_size = 2
+trim_trailing_whitespace = false
+insert_final_newline = true
+
+# Mermaid embedded in Markdown
+[*.{md,mdx}]
+trim_trailing_whitespace = false
+
+# Shell scripts
+[*.{sh,bash}]
+end_of_line = lf
+
+# Windows batch
+[*.bat]
+end_of_line = crlf
+
+# Makefile
+[Makefile]
+indent_style = tab
+
+# Environment variables
+[.env*]
+insert_final_newline = true
