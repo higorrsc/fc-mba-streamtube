@@ -1,7 +1,7 @@
 ---
 scope_type: phase
 related_phases: [1]
-status: pending
+status: finalized
 date: 2026-12-03
 scope_description: "Fundação do projeto (Fase 01) — monorepo, Docker Compose, variáveis de ambiente, TypeORM/PostgreSQL (migrations e seeds), testes com banco e fundação de IA"
 ---
