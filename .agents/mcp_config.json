@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "postgres-project": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://streamtube:streamtube@localhost:5432/streamtube"
+      ]
+    }
+  }
+}
