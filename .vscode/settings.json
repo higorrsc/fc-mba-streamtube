@@ -96,5 +96,19 @@
   // SCSS
   "[scss]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "cSpell.words": [
+    "ASIC",
+    "autodescritivo",
+    "componentizados",
+    "containerizado",
+    "entregabilidade",
+    "joao",
+    "linux",
+    "mailpit",
+    "Mailpit",
+    "nestjs",
+    "prebuild",
+    "prebuilds"
+  ]
 }
