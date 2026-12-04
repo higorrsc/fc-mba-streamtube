@@ -22,7 +22,13 @@ describe('AppModule', () => {
       imports: [AppModule],
     })
       .overrideProvider(DataSource)
-      .useValue({ isInitialized: true, destroy: vi.fn() })
+      .useValue({
+        isInitialized: true,
+        options: { type: 'postgres' },
+        entityMetadatas: [],
+        getRepository: vi.fn().mockReturnValue({}),
+        destroy: vi.fn(),
+      })
       .compile();
 
     const configService = moduleRef.get(ConfigService);

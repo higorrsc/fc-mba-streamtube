@@ -39,9 +39,12 @@ import {
 import { Public } from './decorators/public.decorator.js';
 import { AuthUserResponseDto } from './dto/auth-user-response.dto.js';
 import { ConfirmAccountDto } from './dto/confirm-account.dto.js';
+import { ConfirmPasswordResetDto } from './dto/confirm-password-reset.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { RequestPasswordResetDto } from './dto/request-password-reset.dto.js';
 import { ResendConfirmationDto } from './dto/resend-confirmation.dto.js';
+import { AuthPasswordResetService } from './services/auth-password-reset.service.js';
 import { AuthRegistrationService } from './services/auth-registration.service.js';
 import { AuthSessionService } from './services/auth-session.service.js';
 
@@ -52,6 +55,7 @@ export class AuthController {
     private readonly usersService: UsersService,
     private readonly authRegistrationService: AuthRegistrationService,
     private readonly authSessionService: AuthSessionService,
+    private readonly authPasswordResetService: AuthPasswordResetService,
     @Inject(authConfig.KEY)
     private readonly authCfg: ConfigType<typeof authConfig>,
   ) {}
@@ -163,6 +167,35 @@ export class AuthController {
       | undefined;
     await this.authSessionService.logout(rawRefreshToken);
     clearAuthCookies(res, this.authCfg);
+  }
+
+  @Public()
+  @Post('password-resets')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Request a password reset email' })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
+  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  requestPasswordReset(@Body() dto: RequestPasswordResetDto): Promise<void> {
+    return this.authPasswordResetService.requestPasswordReset(dto.email);
+  }
+
+  @Public()
+  @Post('password-resets/confirm')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Confirm password reset and revoke all sessions' })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
+  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto): Promise<void> {
+    return this.authPasswordResetService.confirmPasswordReset(
+      dto.token,
+      dto.password,
+    );
   }
 
   @Get('me')

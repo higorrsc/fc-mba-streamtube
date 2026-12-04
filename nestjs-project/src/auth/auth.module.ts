@@ -10,6 +10,7 @@ import { AuthController } from './auth.controller.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { UserToken } from './entities/user-token.entity.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { AuthPasswordResetService } from './services/auth-password-reset.service.js';
 import { AuthRegistrationService } from './services/auth-registration.service.js';
 import { AuthSessionService } from './services/auth-session.service.js';
 import { PasswordService } from './services/password.service.js';
@@ -42,6 +43,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     AuthRegistrationService,
     RefreshTokensService,
     AuthSessionService,
+    AuthPasswordResetService,
   ],
   exports: [
     JwtModule,

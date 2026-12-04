@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
-**Status:** in_progress
-**SIs:** 9/10 completed
+**Status:** completed
+**SIs:** 10/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -59,6 +59,6 @@
 
 ### SI-02.10 — Password Reset Flow (`POST /auth/password-resets` & `POST /auth/password-resets/confirm`)
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/auth/services/auth-password-reset.service.spec.ts` (4 passed), `src/auth/services/auth-password-reset.service.integration-spec.ts` (1 passed), `test/auth-password-reset.e2e-spec.ts` (1 passed) — 6/6 passed
 - **Observations:** none
