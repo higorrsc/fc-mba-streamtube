@@ -10,6 +10,9 @@ import { AuthController } from './auth.controller.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { UserToken } from './entities/user-token.entity.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { AuthRegistrationService } from './services/auth-registration.service.js';
+import { PasswordService } from './services/password.service.js';
+import { UserTokensService } from './services/user-tokens.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 
 @Module({
@@ -29,7 +32,13 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [JwtStrategy, JwtAuthGuard],
-  exports: [JwtModule, JwtAuthGuard],
+  providers: [
+    JwtStrategy,
+    JwtAuthGuard,
+    PasswordService,
+    UserTokensService,
+    AuthRegistrationService,
+  ],
+  exports: [JwtModule, JwtAuthGuard, PasswordService, UserTokensService],
 })
 export class AuthModule {}

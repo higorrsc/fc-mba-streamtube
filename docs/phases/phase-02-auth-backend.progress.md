@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 7/10 completed
+**SIs:** 8/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -47,8 +47,8 @@
 
 ### SI-02.8 — Password Hashing, User Token Service & Registration / Confirmation Flows
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/auth/services/user-tokens.service.integration-spec.ts` (3 passed), `src/auth/services/auth-registration.service.spec.ts` (6 passed), `src/auth/services/auth-registration.service.integration-spec.ts` (2 passed), `test/auth-registration.e2e-spec.ts` (3 passed) — 14/14 passed
 - **Observations:** none
 
 ### SI-02.9 — Login, Sliding Refresh Token Rotation, Reuse Detection & Logout

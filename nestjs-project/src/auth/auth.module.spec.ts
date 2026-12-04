@@ -1,7 +1,10 @@
+import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { Channel } from '../channels/entities/channel.entity.js';
 import authConfig from '../config/auth.config.js';
 import { User } from '../users/entities/user.entity.js';
@@ -9,6 +12,13 @@ import { AuthModule } from './auth.module.js';
 import { RefreshToken } from './entities/refresh-token.entity.js';
 import { UserToken } from './entities/user-token.entity.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+
+@Global()
+@Module({
+  providers: [{ provide: DataSource, useValue: {} }],
+  exports: [DataSource],
+})
+class MockDataSourceModule {}
 
 describe('AuthModule', () => {
   let moduleRef: TestingModule;
@@ -27,6 +37,8 @@ describe('AuthModule', () => {
           ignoreEnvFile: true,
           load: [authConfig],
         }),
+        EventEmitterModule.forRoot(),
+        MockDataSourceModule,
         AuthModule,
       ],
     })
