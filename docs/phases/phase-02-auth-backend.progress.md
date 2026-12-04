@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 5/10 completed
+**SIs:** 6/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -35,8 +35,8 @@
 
 ### SI-02.6 — Users & Channels Domain Services (`UsersService`, `ChannelsService`)
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/users/users.module.spec.ts` (1 passed), `src/users/users.service.integration-spec.ts` (4 passed), `src/channels/channels.module.spec.ts` (1 passed), `src/channels/channels.service.spec.ts` (6 passed), `src/channels/channels.service.integration-spec.ts` (1 passed) — 13/13 passed
 - **Observations:** none
 
 ### SI-02.7 — Global JWT Guard, Passport Cookie Strategy, `@Public()` & `GET /auth/me`
