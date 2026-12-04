@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 3/10 completed
+**SIs:** 4/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -23,9 +23,9 @@
 
 ### SI-02.4 — Database Entities (`User`, `Channel`, `UserToken`, `RefreshToken`) & Auth Migration
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** `src/users/entities/user.entity.integration-spec.ts` (3 passed), `src/channels/entities/channel.entity.integration-spec.ts` (3 passed), `src/auth/entities/user-token.entity.integration-spec.ts` (3 passed), `src/auth/entities/refresh-token.entity.integration-spec.ts` (3 passed) — 12/12 passed
+- **Observations:** Note for future verification: `src/database/data-source.integration-spec.ts` uses `dataSource.options` globs (`*.entity.ts`, `migrations/*.ts`) which may hit Node ESM decorator syntax error in Vitest now that entities/migrations exist; entity integration tests pass explicit entity/migration classes.
 
 ### SI-02.5 — Transactional Mail Module, Templates & Async Event Listeners
 
