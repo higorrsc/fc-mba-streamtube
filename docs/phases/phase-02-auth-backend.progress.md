@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 8/10 completed
+**SIs:** 9/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -53,8 +53,8 @@
 
 ### SI-02.9 — Login, Sliding Refresh Token Rotation, Reuse Detection & Logout
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/auth/services/refresh-tokens.service.integration-spec.ts` (3 passed), `src/auth/services/auth-session.service.spec.ts` (5 passed), `test/auth-session.e2e-spec.ts` (3 passed) — 11/11 passed
 - **Observations:** none
 
 ### SI-02.10 — Password Reset Flow (`POST /auth/password-resets` & `POST /auth/password-resets/confirm`)

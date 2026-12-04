@@ -4,14 +4,19 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
+  Req,
+  Res,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -21,8 +26,12 @@ import {
   ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import type { Request, Response } from 'express';
 import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto.js';
+import authConfig from '../config/auth.config.js';
 import { UsersService } from '../users/users.service.js';
+import { AUTH_COOKIES } from './auth.constants.js';
+import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -30,9 +39,11 @@ import {
 import { Public } from './decorators/public.decorator.js';
 import { AuthUserResponseDto } from './dto/auth-user-response.dto.js';
 import { ConfirmAccountDto } from './dto/confirm-account.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResendConfirmationDto } from './dto/resend-confirmation.dto.js';
 import { AuthRegistrationService } from './services/auth-registration.service.js';
+import { AuthSessionService } from './services/auth-session.service.js';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -40,6 +51,9 @@ export class AuthController {
   constructor(
     private readonly usersService: UsersService,
     private readonly authRegistrationService: AuthRegistrationService,
+    private readonly authSessionService: AuthSessionService,
+    @Inject(authConfig.KEY)
+    private readonly authCfg: ConfigType<typeof authConfig>,
   ) {}
 
   @Public()
@@ -81,6 +95,74 @@ export class AuthController {
   @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
   resendConfirmation(@Body() dto: ResendConfirmationDto): Promise<void> {
     return this.authRegistrationService.resendConfirmation(dto.email);
+  }
+
+  @Public()
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Authenticate user and set httpOnly auth cookies' })
+  @ApiOkResponse({ type: AuthUserResponseDto })
+  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
+  @ApiUnauthorizedResponse({ type: ApiErrorEnvelope })
+  @ApiForbiddenResponse({ type: ApiErrorEnvelope })
+  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthUserResponseDto> {
+    const result = await this.authSessionService.login(dto.email, dto.password);
+    setAuthCookies(res, result.accessToken, result.refreshToken, this.authCfg);
+    return result.user;
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Rotate refresh token and issue new access JWT' })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ type: ApiErrorEnvelope })
+  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const rawRefreshToken = req.cookies?.[AUTH_COOKIES.REFRESH_TOKEN] as
+      | string
+      | undefined;
+
+    try {
+      const result = await this.authSessionService.refresh(rawRefreshToken);
+      setAuthCookies(
+        res,
+        result.accessToken,
+        result.refreshToken,
+        this.authCfg,
+      );
+    } catch (error) {
+      clearAuthCookies(res, this.authCfg);
+      throw error;
+    }
+  }
+
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Revoke refresh token family and clear cookies' })
+  @ApiNoContentResponse()
+  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
+    const rawRefreshToken = req.cookies?.[AUTH_COOKIES.REFRESH_TOKEN] as
+      | string
+      | undefined;
+    await this.authSessionService.logout(rawRefreshToken);
+    clearAuthCookies(res, this.authCfg);
   }
 
   @Get('me')
