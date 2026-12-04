@@ -1,11 +1,15 @@
 import { join } from 'node:path';
 import { Module } from '@nestjs/common';
-import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { ConfigModule, ConfigService, type ConfigType } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import authConfig from './config/auth.config.js';
 import databaseConfig from './config/database.config.js';
 import { validationSchema } from './config/env.validation.js';
+import mailConfig from './config/mail.config.js';
 import { SnakeNamingStrategy } from './database/snake-naming.strategy.js';
 import { HealthModule } from './health/health.module.js';
 
@@ -15,8 +19,29 @@ const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      validationSchema,
-      load: [databaseConfig],
+      envFilePath:
+        process.env.NODE_ENV === 'test' ? ['.env.test', '.env'] : ['.env'],
+      validate: (config) => validationSchema.parse(config),
+      load: [databaseConfig, authConfig, mailConfig],
+    }),
+    EventEmitterModule.forRoot(),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const enabled = config.get<boolean>('THROTTLE_ENABLED', true);
+        const ttl = config.get<number>('THROTTLE_TTL_MS', 60000);
+        const limit = config.get<number>('THROTTLE_LIMIT', 60);
+
+        return {
+          throttlers: [
+            {
+              ttl,
+              limit,
+              skipIf: () => !enabled,
+            },
+          ],
+        };
+      },
     }),
     TypeOrmModule.forRootAsync({
       inject: [databaseConfig.KEY],

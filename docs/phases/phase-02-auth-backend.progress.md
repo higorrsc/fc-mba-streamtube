@@ -1,0 +1,64 @@
+# Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
+
+**Status:** in_progress
+**SIs:** 2/10 completed
+
+### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
+
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:** Installed `nodemailer@^8.0.5` and `@types/nodemailer@^7.0.0` (instead of `^6.10.0` / `^6.4.17`) and `handlebars@^4.7.10` to satisfy `@nestjs-modules/mailer@^4.0.0` peer dependencies (`nodemailer@>=8.0.5`, `handlebars@>=4.7.10`). `npx tsc --noEmit` and `npm run build` pass with exit code 0.
+
+### SI-02.2 — Environment Config, Mailpit Compose & App Bootstrap Infrastructure
+
+- **Status:** completed
+- **Tests:** `src/config/env.validation.spec.ts` (13 passed), `src/app.module.spec.ts` (1 passed) — 14/14 passed
+- **Observations:** Changed `ConfigModule.forRoot` from `validationSchema` to `validate: (config) => validationSchema.parse(config)` so Zod actually executes validation on startup.
+
+### SI-02.3 — Common Domain Exceptions, `DomainExceptionFilter` & CSRF JSON Middleware
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.4 — Database Entities (`User`, `Channel`, `UserToken`, `RefreshToken`) & Auth Migration
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.5 — Transactional Mail Module, Templates & Async Event Listeners
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.6 — Users & Channels Domain Services (`UsersService`, `ChannelsService`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.7 — Global JWT Guard, Passport Cookie Strategy, `@Public()` & `GET /auth/me`
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.8 — Password Hashing, User Token Service & Registration / Confirmation Flows
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.9 — Login, Sliding Refresh Token Rotation, Reuse Detection & Logout
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.10 — Password Reset Flow (`POST /auth/password-resets` & `POST /auth/password-resets/confirm`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
