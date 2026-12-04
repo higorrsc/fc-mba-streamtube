@@ -11,12 +11,14 @@ import { IsEmail } from 'class-validator';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/auth/decorators/public.decorator.js';
 
 class TestPayloadDto {
   @IsEmail({}, { message: 'Must be a valid email address' })
   email!: string;
 }
 
+@Public()
 @Controller('auth')
 class TestAuthProbeController {
   @Post('probe-csrf')

@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 6/10 completed
+**SIs:** 7/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -41,9 +41,9 @@
 
 ### SI-02.7 — Global JWT Guard, Passport Cookie Strategy, `@Public()` & `GET /auth/me`
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** `src/auth/auth.module.spec.ts` (1 passed), `test/auth-guard.e2e-spec.ts` (5 passed) — 6/6 passed
+- **Observations:** Added `TypeOrmModule.forFeature([UserToken, RefreshToken])` in `AuthModule` so `autoLoadEntities` resolves `User` inverse relations, and updated `1796394434946-CreateAuthTables.ts` to use `import type` for `MigrationInterface`/`QueryRunner` (required by Node native ESM loader during E2E runs).
 
 ### SI-02.8 — Password Hashing, User Token Service & Registration / Confirmation Flows
 

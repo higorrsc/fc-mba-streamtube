@@ -5,12 +5,14 @@ import {
   type NestModule,
 } from '@nestjs/common';
 import { ConfigModule, ConfigService, type ConfigType } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { ChannelsModule } from './channels/channels.module.js';
 import { DomainExceptionFilter } from './common/filters/domain-exception.filter.js';
 import { RequireJsonContentTypeMiddleware } from './common/middleware/require-json-content-type.middleware.js';
@@ -76,6 +78,7 @@ const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
     MailModule,
     UsersModule,
     ChannelsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
@@ -83,6 +86,14 @@ const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
     {
       provide: APP_FILTER,
       useClass: DomainExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
   ],
 })
