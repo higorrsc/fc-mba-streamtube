@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 4/10 completed
+**SIs:** 5/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -29,8 +29,8 @@
 
 ### SI-02.5 — Transactional Mail Module, Templates & Async Event Listeners
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/mail/mail.module.spec.ts` (1 passed), `src/mail/listeners/auth-mail.listener.spec.ts` (4 passed), `src/mail/mail.service.integration-spec.ts` (2 passed) — 7/7 passed
 - **Observations:** none
 
 ### SI-02.6 — Users & Channels Domain Services (`UsersService`, `ChannelsService`)

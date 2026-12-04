@@ -19,6 +19,7 @@ import { validationSchema } from './config/env.validation.js';
 import mailConfig from './config/mail.config.js';
 import { SnakeNamingStrategy } from './database/snake-naming.strategy.js';
 import { HealthModule } from './health/health.module.js';
+import { MailModule } from './mail/mail.module.js';
 
 const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
 
@@ -70,6 +71,7 @@ const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
       }),
     }),
     HealthModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [
