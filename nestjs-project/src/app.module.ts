@@ -1,11 +1,18 @@
 import { join } from 'node:path';
-import { Module } from '@nestjs/common';
+import {
+  type MiddlewareConsumer,
+  Module,
+  type NestModule,
+} from '@nestjs/common';
 import { ConfigModule, ConfigService, type ConfigType } from '@nestjs/config';
+import { APP_FILTER } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { DomainExceptionFilter } from './common/filters/domain-exception.filter.js';
+import { RequireJsonContentTypeMiddleware } from './common/middleware/require-json-content-type.middleware.js';
 import authConfig from './config/auth.config.js';
 import databaseConfig from './config/database.config.js';
 import { validationSchema } from './config/env.validation.js';
@@ -65,6 +72,16 @@ const migrationExt = import.meta.filename.endsWith('.ts') ? 'ts' : 'js';
     HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_FILTER,
+      useClass: DomainExceptionFilter,
+    },
+  ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(RequireJsonContentTypeMiddleware).forRoutes('auth/*splat');
+  }
+}

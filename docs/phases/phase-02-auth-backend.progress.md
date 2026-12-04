@@ -1,7 +1,7 @@
 # Phase 02 — Cadastro, Login e Gerenciamento de Conta (Backend) — Progress
 
 **Status:** in_progress
-**SIs:** 2/10 completed
+**SIs:** 3/10 completed
 
 ### SI-02.1 — Auth, Mailer, Validation, Security & OpenAPI Dependencies
 
@@ -17,8 +17,8 @@
 
 ### SI-02.3 — Common Domain Exceptions, `DomainExceptionFilter` & CSRF JSON Middleware
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** `src/common/filters/domain-exception.filter.spec.ts` (5 passed), `test/common-security.e2e-spec.ts` (5 passed) — 10/10 passed
 - **Observations:** none
 
 ### SI-02.4 — Database Entities (`User`, `Channel`, `UserToken`, `RefreshToken`) & Auth Migration
