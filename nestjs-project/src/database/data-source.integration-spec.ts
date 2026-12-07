@@ -8,6 +8,8 @@ describe('TypeORM DataSource (integration)', () => {
     testDataSource = new DataSource({
       ...(dataSource.options as DataSourceOptions & { type: 'postgres' }),
       database: process.env.DB_NAME ?? 'streamtube_test',
+      entities: [],
+      migrations: [],
     });
     await testDataSource.initialize();
   });
