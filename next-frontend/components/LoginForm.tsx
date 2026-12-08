@@ -71,8 +71,8 @@ export function LoginForm() {
 
       <Button
         type="submit"
-        disabled={isSubmitting}
-        className="h-auto w-full min-w-[80px] cursor-pointer rounded-[var(--radius-4)] bg-primary px-[var(--spacing-6)] py-[var(--spacing-2)] text-label-lg text-primary-foreground hover:bg-primary/90 focus-visible:border-transparent focus-visible:ring-0 focus-visible:shadow-focus-ring"
+        loading={isSubmitting}
+        className="w-full"
       >
         {isSubmitting ? "Signing in..." : "Sign in"}
       </Button>
