@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -22,13 +24,10 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-6">
       <div className="flex w-full flex-col gap-[var(--spacing-2)]">
-        <label
-          htmlFor="email"
-          className="text-body-md text-foreground whitespace-nowrap"
-        >
+        <Label htmlFor="email" className="whitespace-nowrap">
           Email address
-        </label>
-        <input
+        </Label>
+        <Input
           id="email"
           name="email"
           type="email"
@@ -37,18 +36,14 @@ export function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email"
-          className="h-9 w-full rounded-[var(--radius-1)] border border-border bg-input-background pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:shadow-focus-ring"
         />
       </div>
 
       <div className="flex w-full flex-col gap-[var(--spacing-2)]">
         <div className="flex w-full items-center justify-between gap-2">
-          <label
-            htmlFor="password"
-            className="text-body-md text-foreground whitespace-nowrap"
-          >
+          <Label htmlFor="password" className="whitespace-nowrap">
             Password
-          </label>
+          </Label>
           <Link
             href="/forgot-password"
             className="text-body-md text-link whitespace-nowrap hover:underline focus:outline-none focus:shadow-focus-ring rounded-[var(--radius-0-5)]"
@@ -56,7 +51,7 @@ export function LoginForm() {
             Forgot password?
           </Link>
         </div>
-        <input
+        <Input
           id="password"
           name="password"
           type="password"
@@ -65,7 +60,6 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter your password"
-          className="h-9 w-full rounded-[var(--radius-1)] border border-border bg-input-background pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:shadow-focus-ring"
         />
       </div>
 
