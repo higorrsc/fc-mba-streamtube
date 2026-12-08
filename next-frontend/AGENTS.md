@@ -13,7 +13,7 @@
 - `app/` — App Router routes (`layout.tsx`, `globals.css`, `page.tsx`, `login/page.tsx`). Keep `page.tsx` as Server Components; isolate state/handlers into `"use client"` components.
 - `components/` — Feature/domain components in `PascalCase.tsx` (`BrandLogo.tsx`, `LoginForm.tsx`).
 - `components/icons/` — Custom SVG icon components (`PascalCase.tsx`) accepting `React.SVGProps<SVGSVGElement>` (`className`, `currentColor`, explicit `width`/`height`/`viewBox`).
-- `components/ui/` — `shadcn/ui` primitives in `kebab-case.tsx` (`button.tsx`).
+- `components/ui/` — `shadcn/ui` primitives in `kebab-case.tsx` (`button.tsx`, `card.tsx`, `input.tsx`, `label.tsx`). Whenever a `shadcn/ui` primitive is installed and has a corresponding Figma component, update it to match the Figma design (tokens, radii, typography, states, and props) and use `{ cn } from "@/lib/utils"`.
 - `lib/utils.ts` — Custom `cn` instance; register any new `--text-*` or `--shadow-*` token suffix here.
 - `public/icons/` — Static brand SVGs/images exported from Figma (`/icons/streamtube-logo.svg`).
 - **Responsive Layout:** Replace fixed Figma artboard sizes (`w-[1440px] h-[1024px]`) with responsive containers (`min-h-screen w-full`, `max-w-*`, flex/grid).
@@ -43,7 +43,8 @@
 
 1. Store exported Figma brand/image assets in `public/icons/` (never keep temporary `figma.com/api/mcp/asset/...` URLs) and preserve explicit `width`/`height` on SVGs (avoid `w-full h-full` overrides).
 2. Replace raw Figma typography/color inline styles with `text-*` composite classes and Tailwind semantic utilities (`bg-card`, `border-border`, `bg-input-background`, `text-link`, `<Button>`).
-3. Verify inside `next-frontend/` before finishing: `npx tsc --noEmit && npm run lint && npm run build`.
+3. Whenever a new `shadcn/ui` primitive is installed (`npx shadcn@latest add ...`) and has a corresponding component in Figma, inspect the Figma component via `get_design_context` and update the primitive in `components/ui/` to match Figma's tokens, radii, typography, states, and props (and replace `from "cn"` with `from "@/lib/utils"`).
+4. Verify inside `next-frontend/` before finishing: `npx tsc --noEmit && npm run lint && npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
