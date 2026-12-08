@@ -1,13 +1,13 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-08T16:30:57Z",
+  "generated_at": "2026-12-08T17:10:52Z",
   "figma": {
     "fileKey": "0VBqMKSIEaxkRvnkufiFb0",
     "branchKey": null,
     "nodeId": "0:1"
   },
   "css_file": "next-frontend/app/globals.css",
-  "css_file_sha": "ffb5627e1e11b4530d6b2bd48bca4f826c11d3fa3a123c9f3c85aa192f9cd15e",
+  "css_file_sha": "77f3e60250db902e22cfa894b449c127c4171ec00c901175c4193016e9be0c8a",
   "css_blocks": [
     {
       "selector": ":root",

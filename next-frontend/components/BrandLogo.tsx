@@ -15,7 +15,7 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
         className="shrink-0"
         priority
       />
-      <span className="text-heading-h1 text-[var(--foreground)] whitespace-nowrap">
+      <span className="text-heading-h1 text-foreground whitespace-nowrap">
         StreamTube
       </span>
     </div>

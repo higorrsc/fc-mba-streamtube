@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -23,7 +24,7 @@ export function LoginForm() {
       <div className="flex w-full flex-col gap-[var(--spacing-2)]">
         <label
           htmlFor="email"
-          className="text-body-md text-[var(--foreground)] whitespace-nowrap"
+          className="text-body-md text-foreground whitespace-nowrap"
         >
           Email address
         </label>
@@ -36,7 +37,7 @@ export function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email"
-          className="h-9 w-full rounded-[var(--radius-1)] border border-[var(--border)] bg-[var(--input-background)] pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:shadow-focus-ring"
+          className="h-9 w-full rounded-[var(--radius-1)] border border-border bg-input-background pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:shadow-focus-ring"
         />
       </div>
 
@@ -44,13 +45,13 @@ export function LoginForm() {
         <div className="flex w-full items-center justify-between gap-2">
           <label
             htmlFor="password"
-            className="text-body-md text-[var(--foreground)] whitespace-nowrap"
+            className="text-body-md text-foreground whitespace-nowrap"
           >
             Password
           </label>
           <Link
             href="/forgot-password"
-            className="text-body-md text-[var(--link)] whitespace-nowrap hover:underline focus:outline-none focus:shadow-focus-ring rounded-[var(--radius-0-5)]"
+            className="text-body-md text-link whitespace-nowrap hover:underline focus:outline-none focus:shadow-focus-ring rounded-[var(--radius-0-5)]"
           >
             Forgot password?
           </Link>
@@ -64,17 +65,17 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter your password"
-          className="h-9 w-full rounded-[var(--radius-1)] border border-[var(--border)] bg-[var(--input-background)] pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:shadow-focus-ring"
+          className="h-9 w-full rounded-[var(--radius-1)] border border-border bg-input-background pl-[var(--spacing-4)] pr-[var(--spacing-2)] py-[var(--spacing-1-5)] text-body-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:shadow-focus-ring"
         />
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={isSubmitting}
-        className="flex w-full min-w-[80px] cursor-pointer items-center justify-center rounded-[var(--radius-4)] bg-[var(--primary)] px-[var(--spacing-6)] py-[var(--spacing-2)] text-label-lg text-[var(--primary-foreground)] transition-opacity hover:opacity-90 focus:outline-none focus:shadow-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-auto w-full min-w-[80px] cursor-pointer rounded-[var(--radius-4)] bg-primary px-[var(--spacing-6)] py-[var(--spacing-2)] text-label-lg text-primary-foreground hover:bg-primary/90 focus-visible:border-transparent focus-visible:ring-0 focus-visible:shadow-focus-ring"
       >
         {isSubmitting ? "Signing in..." : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }
