@@ -36,6 +36,17 @@ export const validationSchema = z.object({
   THROTTLE_ENABLED: booleanFromEnv(true),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(60),
-});
+
+  SWAGGER_ENABLED: z
+    .union([z.boolean(), z.enum(['true', 'false'])])
+    .optional()
+    .transform((val) =>
+      val === undefined ? undefined : val === true || val === 'true',
+    ),
+})
+  .transform((env) => ({
+    ...env,
+    SWAGGER_ENABLED: env.SWAGGER_ENABLED ?? env.NODE_ENV !== 'production',
+  }));
 
 export type EnvConfig = z.infer<typeof validationSchema>;

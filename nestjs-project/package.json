@@ -25,7 +25,8 @@
     "migration:create": "typeorm-ts-node-esm migration:create",
     "migration:run": "typeorm-ts-node-esm migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-esm migration:revert -d src/database/data-source.ts",
-    "seed": "nest build && node dist/database/seeds/run-seeds.js"
+    "seed": "nest build && node dist/database/seeds/run-seeds.js",
+    "openapi:export": "nest build && node dist/scripts/export-openapi.js"
   },
   "dependencies": {
     "@nestjs-modules/mailer": "^4.0.0",
