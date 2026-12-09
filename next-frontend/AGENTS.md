@@ -1,4 +1,4 @@
-# next-frontend — Architecture, Environment & `figma-design-to-code` Guide
+# next-frontend — Architecture, Environment, Testing & `figma-design-to-code` Guide
 
 ## Environment Startup Verification
 
@@ -58,6 +58,8 @@ npm run start                            # Run production server
 
 npx tsc --noEmit                         # Type-check (required before declaring a task done)
 npm run lint                             # eslint (core-web-vitals + typescript)
+npx vitest run                           # Unit & integration tests (pages, components, BFF handlers)
+npx playwright test                      # E2E tests (from next-frontend/tests/)
 ```
 
 ### Host-only commands (Docker / connectivity probes)
@@ -75,6 +77,7 @@ Commands that never exit (`npm run dev`, `npm run start`) must be run in the bac
 ## Architecture & Configuration
 
 - **App Router (`app/`):** Server Components by default (`layout.tsx`, `page.tsx`, `login/page.tsx`); isolate interactive state, browser APIs, and event handlers into `"use client"` leaf components (`components/LoginForm.tsx`).
+- **BFF Route Handlers (`app/api/`):** Next.js Route Handlers act as the Backend-for-Frontend layer communicating with `nestjs-api`. Tested in isolation via Vitest + `msw/node` (never against the live NestJS API).
 - **Next.js Config (`next.config.ts`):** `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and Turbopack CSS rule (`*.css` → `@tailwindcss/turbopack`).
 - **TypeScript (`tsconfig.json`):** `target: "ES2017"`, `moduleResolution: "bundler"`, `strict: true`, `noEmit: true`, `jsx: "react-jsx"`, path alias `@/*` → `./*`.
 - **ESLint (`eslint.config.mjs`):** Flat config extending `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`, ignoring `.next/**`, `out/**`, `build/**`, `next-env.d.ts`.
@@ -86,6 +89,7 @@ Commands that never exit (`npm run dev`, `npm run start`) must be run in the bac
 - **Icons:** Custom SVG React components in `components/icons/` (no external icon library; do not use `lucide-react` in new code)
 - **Class Merging:** Always import `{ cn } from "@/lib/utils"` (never from `"cn"`). `lib/utils.ts` configures `createCn` so custom `--text-*` and `--shadow-*` utilities are not treated as `text-color` overrides.
 - **Path Aliases:** `@/*` → `./*` (`@/components`, `@/components/ui`, `@/components/icons`, `@/lib/utils`, `@/hooks`)
+- **Testing:** Vitest (unit & integration), React Testing Library (pages & components), MSW (`msw/node` local fake API for BFF Route Handlers), Playwright (E2E)
 
 ## 2. Folder & Component Conventions
 
@@ -95,6 +99,9 @@ Commands that never exit (`npm run dev`, `npm run start`) must be run in the bac
 - `components/ui/` — `shadcn/ui` primitives in `kebab-case.tsx` (`button.tsx`, `card.tsx`, `input.tsx`, `label.tsx`). Whenever a `shadcn/ui` primitive is installed and has a corresponding Figma component, update it to match the Figma design (tokens, radii, typography, states, and props) and use `{ cn } from "@/lib/utils"`.
 - `lib/utils.ts` — Custom `cn` instance; register any new `--text-*` or `--shadow-*` token suffix here.
 - `public/icons/` — Static brand SVGs/images exported from Figma (`/icons/streamtube-logo.svg`).
+- `mocks/` — Local fake API built with MSW (`handlers.ts`, `server.ts` using `msw/node`) for BFF Route Handler integration tests.
+- `**/__tests__/` — Unit (`*.spec.ts(x)`) and integration (`*.integration.spec.ts(x)`) tests colocated next to the artifact they test (e.g. `lib/__tests__/utils.spec.ts`, `components/__tests__/LoginForm.integration.spec.tsx`, `app/api/<route>/__tests__/route.integration.spec.ts`).
+- `tests/` — Playwright end-to-end (E2E) test suites (`*.e2e.spec.ts`) at the root of `next-frontend/`.
 - **Responsive Layout:** Replace fixed Figma artboard sizes (`w-[1440px] h-[1024px]`) with responsive containers (`min-h-screen w-full`, `max-w-*`, flex/grid).
 
 ## 3. Existing Components (Reuse First)
@@ -123,7 +130,23 @@ Commands that never exit (`npm run dev`, `npm run start`) must be run in the bac
 1. Store exported Figma brand/image assets in `public/icons/` (never keep temporary `figma.com/api/mcp/asset/...` URLs) and preserve explicit `width`/`height` on SVGs (avoid `w-full h-full` overrides).
 2. Replace raw Figma typography/color inline styles with `text-*` composite classes and Tailwind semantic utilities (`bg-card`, `border-border`, `bg-input-background`, `text-link`, `<Button>`).
 3. Whenever a new `shadcn/ui` primitive is installed (`npx shadcn@latest add ...`) and has a corresponding component in Figma, inspect the Figma component via `get_design_context` and update the primitive in `components/ui/` to match Figma's tokens, radii, typography, states, and props (and replace `from "cn"` with `from "@/lib/utils"`).
-4. Verify inside the `next-frontend` container before finishing: `docker compose exec next-frontend sh -c "npx tsc --noEmit && npm run lint && npm run build"`.
+4. Verify inside the `next-frontend` container before finishing: `docker compose exec next-frontend sh -c "npx tsc --noEmit && npm run lint && npx vitest run && npm run build"`.
+
+## 7. Testing Strategy & Conventions
+
+| Scope                                | Tooling                   | Location                                    | File Naming                                                   | Target / Mocking Strategy                                                                                                         |
+| ------------------------------------ | ------------------------- | ------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Unit**                             | Vitest                    | `__tests__/` colocated next to the artifact | `*.spec.ts` (or `*.spec.tsx` for JSX)                         | Test pure utilities, hooks, and isolated units                                                                                    |
+| **Component / Page Integration**     | Vitest + Testing Library  | `__tests__/` colocated next to the artifact | `*.integration.spec.ts` (or `*.integration.spec.tsx` for JSX) | Test components and pages with rendered DOM interactions                                                                          |
+| **BFF Route Handlers (Integration)** | Vitest + MSW (`msw/node`) | `__tests__/` colocated next to `route.ts`   | `*.integration.spec.ts`                                       | Invoke the Route Handler function (`GET`, `POST`, etc.) directly; intercept outbound NestJS API calls with the local MSW fake API |
+| **End-to-End (E2E)**                 | Playwright                | `tests/` at the root of `next-frontend/`    | `*.e2e.spec.ts`                                               | Full browser flows against the running Next.js application                                                                        |
+
+### Rules
+
+- **Never call the live NestJS API in BFF tests:** Route Handler integration tests must use the local fake API defined with MSW (`msw/node`) so tests are deterministic, fast, and independent of `nestjs-api`.
+- **Invoke Route Handlers directly:** In Vitest, import the exported handler function (e.g., `import { GET, POST } from "../route"`) and pass a `NextRequest` / `Request`, rather than spinning up an HTTP server.
+- **Colocation vs. Root:** Keep all unit and integration tests in `__tests__/` directories adjacent to the code they verify; keep all Playwright E2E specs in `next-frontend/tests/`.
+- **File Naming:** Use `*.spec.ts` for unit tests, `*.integration.spec.ts` for integration tests (use `.tsx` instead of `.ts` when the test file contains JSX), and `*.e2e.spec.ts` for Playwright E2E tests.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
