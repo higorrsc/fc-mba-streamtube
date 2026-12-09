@@ -1,7 +1,7 @@
 ---
 scope_type: phase
 related_phases: [2]
-status: finalized
+status: decided
 date: 2026-12-03
 scope_description: "Backend da Fase 02 — e-mail transacional, cadastro, canal automático, confirmação de conta, login/sessão, logout e recuperação de senha (sem telas)"
 covers_capabilities:
@@ -57,7 +57,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — dá revogação real (logout, troca de senha, detecção de roubo de refresh) usando só o PostgreSQL que já existe, e mantém o padrão `@nestjs/jwt` + Passport da skill. A janela de até 15 min do access é aceitável para uma plataforma de vídeo. Valores canônicos: access `15m`, refresh `7d` deslizante (a cada rotação bem-sucedida dentro da mesma `family`).
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** @nestjs/jwt, @nestjs/passport, passport, passport-jwt
 
 ---
 
@@ -91,7 +92,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — com o frontend em Next.js (SSR/RSC/middleware), cookies `httpOnly` são o único transporte que o servidor do Next lê nativamente e que não expõe o token ao JS. O CSRF fica coberto por `SameSite=Lax` + exigência de `Content-Type: application/json` nas mutações `/auth/*` (incluindo `/auth/refresh` e `/auth/logout`), sem token anti-CSRF. Para testes e2e, o supertest lida bem com `Set-Cookie` com `Secure` condicional ao ambiente.
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** cookie-parser
 
 ---
 
@@ -125,7 +127,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — argon2id é o padrão atual do OWASP, evita o limite de 72 bytes do bcrypt e tem `needsRehash` pronto. O custo de addon nativo é baixo porque o build acontece dentro do container (`Dockerfile.dev`), onde há prebuilds para linux x64/arm64 (glibc e musl).
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** argon2
 
 ---
 
@@ -159,7 +162,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — o diagrama C4 já define o e-mail via SMTP, e o `@nestjs-modules/mailer` é a integração Nest idiomática e compatível com Nest 12. O Mailpit dá um ambiente local totalmente containerizado, com UI e API para os testes. A escolha do provedor de produção fica para a Fase 07 sem mudar código.
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** @nestjs-modules/mailer, nodemailer, handlebars
 
 ---
 
@@ -193,7 +197,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option B — atende ao requisito sem antecipar a decisão de fila da Fase 03 e mantém o tempo de resposta uniforme (ajuda o TD-10). A perda em restart é mitigada pelo endpoint de reenvio de confirmação e pela nova solicitação de reset. Quando a fila for escolhida na Fase 03, o listener pode virar um producer sem mudar o domínio de auth.
 
-**Decision:** Opção B
+**Decision:** Option B
+**Libraries:** @nestjs/event-emitter
 
 ---
 
@@ -227,7 +232,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — é o padrão do OWASP Forgot Password Cheat Sheet: uso único real, invalidação de pedidos anteriores e hash em repouso, usando só PostgreSQL. Políticas canônicas: confirmação expira em `24h`, reset em `1h`; um reset concluído revoga todos os refresh tokens do usuário (TD-01). Rotina periódica de limpeza de expirados fica fora de escopo da Fase 02.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
@@ -255,7 +260,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — um padrão único para os dois fluxos, sem GET mutável e robusto contra pré-fetch de clientes de e-mail. Antes do frontend existir, o contrato (rotas do frontend + endpoints POST) já fica fixado e testável via e2e.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
@@ -290,7 +295,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — a invariante "todo usuário tem canal" é estrutural para as fases seguintes, e só a transação a garante sem infraestrutura de retry. O SRP continua preservado porque cada módulo cria a própria entidade e só a orquestração fica no serviço de registro.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
@@ -324,7 +329,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option B — operacionalmente mais simples (só o unique constraint + retry, sem varredura) e a diferença de UX é pequena, já que a Fase 04 permite editar o nickname. As duas opções são equivalentes em segurança; se handles numéricos forem preferidos por estética, a Option A também atende.
 
-**Decision:** Opção B
+**Decision:** Option B
 
 ---
 
@@ -362,7 +367,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option C — segue o equilíbrio do OWASP Authentication Cheat Sheet: respostas genéricas onde a enumeração é gratuita (recuperação, login) e explícitas onde esconder destrói a UX sem ganho real (cadastro). Combina com o envio assíncrono do TD-05 para manter tempos de resposta uniformes.
 
-**Decision:** Opção C
+**Decision:** Option C
 
 ---
 
@@ -396,7 +401,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option B — o projeto já roda e2e contra o PostgreSQL real em container, e o Mailpit (TD-04) já estará no compose, então a mesma filosofia vale para o e-mail sem caminhos de código exclusivos de teste. O polling é um helper pequeno.
 
-**Decision:** Opção B
+**Decision:** Option B
 
 ---
 
@@ -404,42 +409,55 @@ _Subprojects in scope:_
 
 **Scope:** Cross-layer
 
-**Capability:** Transversal — covers todas as capacidades de auth backend da Fase 02
+**Capability:** Transversal — covers: "Cadastro de usuário com e-mail e senha", "Criação automática do canal do usuário a partir do prefixo do e-mail", "Confirmação de conta via e-mail com link de ativação", "Login e controle de sessão do usuário", "Logout", "Recuperação de senha: solicitação via e-mail → link com token → redefinição"
 
 **Context:** O `project-plan.md` define _"Cadastro de usuário com e-mail e senha"_ e _"Criação automática do canal do usuário a partir do prefixo do e-mail"_, enquanto a Fase 04 prevê edição de `nickname`, `name` e `description` do canal. Além disso, o **TD-02** armazena os tokens em cookies `httpOnly`, exigindo um endpoint para o frontend hidratar a sessão atual.
 
-**Decision:**
+**Options:**
 
-- **Payload de cadastro (`POST /auth/register`):** recebe **apenas** `{ email, password }`.
-- **Entidade `User` (Fase 02):** `id` (`uuid`, PK), `email` (`varchar(255)`, unique, normalizado em lowercase), `passwordHash` (`varchar(255)`, `select: false`), `isConfirmed` (`boolean`, default `false`), `createdAt`, `updatedAt`.
-- **Entidade `Channel` (Fase 02):** `id` (`uuid`, PK), `userId` (`uuid`, FK unique para `users.id` — relação 1:1), `handle` (`varchar(50)`, unique — gerado via TD-09), `name` (`varchar(100)`, inicializado com o `handle` gerado até o usuário customizar na Fase 04), `createdAt`, `updatedAt`. Colunas `nickname` e `description` serão adicionadas na Fase 04 (YAGNI).
-- **Catálogo de endpoints da Fase 02:**
-  - `POST /auth/register` → `201 Created` (`{ id, email, channel: { id, handle, name } }`)
-  - `POST /auth/confirmations` → `204 No Content`
-  - `POST /auth/confirmations/resend` → `204 No Content`
-  - `POST /auth/login` → `200 OK` (seta cookies + retorna `{ id, email, channel: { id, handle, name } }`)
-  - `POST /auth/refresh` → `204 No Content` (rotaciona refresh token e renova cookies)
-  - `POST /auth/logout` → `204 No Content` (revoga família do refresh cookie presente e limpa cookies)
-  - `POST /auth/password-resets` → `204 No Content`
-  - `POST /auth/password-resets/confirm` → `204 No Content` (redefine senha e revoga todos os refresh tokens do usuário)
-  - `GET /auth/me` → `200 OK` (autenticado via JWT guard global; retorna `{ id, email, channel: { id, handle, name } }`)
+### Option A: Cadastro mínimo `{ email, password }`, `Channel` enxuto na Fase 02 e catálogo REST com `GET /auth/me`
+
+- `POST /auth/register` recebe apenas `{ email, password }` (`201 Created`, `{ id, email, channel: { id, handle, name } }`). Entidade `User`: `id` (`uuid`, PK), `email` (`varchar(255)`, unique, lowercase), `passwordHash` (`varchar(255)`, `select: false`), `isConfirmed` (`boolean`, default `false`), `createdAt`, `updatedAt`. Entidade `Channel`: `id` (`uuid`, PK), `userId` (`uuid`, FK unique para `users.id`, 1:1), `handle` (`varchar(50)`, unique, TD-09), `name` (`varchar(100)`, inicializado com `handle`), `createdAt`, `updatedAt` (`nickname` e `description` ficam para a Fase 04). Catálogo completo: `POST /auth/confirmations` (`204`), `POST /auth/confirmations/resend` (`204`), `POST /auth/login` (`200`, cookies + `{ id, email, channel }`), `POST /auth/refresh` (`204`, rotaciona refresh e renova cookies), `POST /auth/logout` (`204`, revoga família e limpa cookies), `POST /auth/password-resets` (`204`), `POST /auth/password-resets/confirm` (`204`, redefine senha e revoga todos os refresh tokens) e `GET /auth/me` (`200`, autenticado via JWT guard global).
+- **Pros:** Alinhado literalmente ao requisito de canal automático a partir do e-mail; aplica YAGNI em `Channel` (sem campos da Fase 04); `GET /auth/me` permite ao frontend hidratar sessão com cookies `httpOnly` sem expor tokens.
+- **Cons:** Customização de nome/descrição do canal só fica disponível na Fase 04.
+
+### Option B: Cadastro estendido com `channelName` / `handle` opcionais e modelagem completa de `Channel` desde a Fase 02
+
+- `POST /auth/register` aceita campos adicionais opcionais de canal e já cria as colunas `nickname` e `description` na tabela `channels` durante a Fase 02.
+- **Pros:** Evita uma migration incremental na Fase 04.
+- **Cons:** Antecipa campos que pertencem à Fase 04 e adiciona validação/UX extra ao formulário de cadastro sem demanda na Fase 02.
+
+**Recommendation:** Option A — mantém o cadastro mínimo `{ email, password }`, preserva YAGNI nas entidades `User` (`id`, `email`, `passwordHash`, `isConfirmed`, `createdAt`, `updatedAt`) e `Channel` (`id`, `userId`, `handle`, `name`, `createdAt`, `updatedAt` — sem `nickname`/`description` até a Fase 04) e fixa o contrato completo de endpoints (`POST /auth/register` → `201`, `POST /auth/confirmations` → `204`, `POST /auth/confirmations/resend` → `204`, `POST /auth/login` → `200`, `POST /auth/refresh` → `204`, `POST /auth/logout` → `204`, `POST /auth/password-resets` → `204`, `POST /auth/password-resets/confirm` → `204`, `GET /auth/me` → `200`) compatível com cookies `httpOnly` (TD-02).
+
+**Decision:** Option A
 
 ---
 
 ## TD-13: Formato Padrão de Resposta de Erro (`ApiErrorEnvelope`)
 
-**Scope:** Cross-layer (`nestjs-project/` HTTP API)
+**Scope:** Cross-layer
 
-**Capability:** Transversal — primeiro conjunto de endpoints HTTP de negócio em `nestjs-project/`
+**Capability:** Transversal — covers: "Cadastro de usuário com e-mail e senha", "Confirmação de conta via e-mail com link de ativação", "Login e controle de sessão do usuário", "Recuperação de senha: solicitação via e-mail → link com token → redefinição"
 
-**Context:** A Fase 01 expôs apenas `GET /health` (Terminus) sem definir um envelope de erro para o subprojeto. As regras do repositório (`.agents/rules/nestjs-controllers.md`, `.agents/rules/nestjs-dtos.md`, `.agents/rules/nestjs-services.md`) exigem que services lancem exceções de domínio mapeadas por um `DomainExceptionFilter` para um envelope único (`ApiErrorEnvelope`).
+**Context:** A Fase 01 expôs apenas `GET /health` (Terminus) sem definir um envelope de erro para o subprojeto `nestjs-project/`. As regras do repositório (`.agents/rules/nestjs-controllers.md`, `.agents/rules/nestjs-dtos.md`, `.agents/rules/nestjs-services.md`) exigem que services lancem exceções de domínio mapeadas por um `DomainExceptionFilter` para um envelope único (`ApiErrorEnvelope`).
 
-**Decision:**
+**Options:**
 
-- **Formato padrão:** `{ statusCode: number, error: string, message: string | string[] }`.
-- Exceções de domínio usam códigos estáveis em `SCREAMING_SNAKE_CASE` no campo `error` (definidos no Error Catalog).
-- Erros de validação de DTO (`ValidationPipe` 400) retornam `error: "VALIDATION_ERROR"` e `message: string[]` com as mensagens do `class-validator`.
-- Erros inesperados retornam `500` com `error: "INTERNAL_SERVER_ERROR"` e `message: "Internal server error"` sem vazar detalhes internos.
+### Option A: Envelope único `{ statusCode, error, message }` com códigos `SCREAMING_SNAKE_CASE` via `DomainExceptionFilter`
+
+- Respostas de erro seguem `{ statusCode: number, error: string, message: string | string[] }`. Exceções de domínio usam códigos estáveis em `SCREAMING_SNAKE_CASE` no campo `error` (Error Catalog); erros de validação de DTO (`ValidationPipe` 400) retornam `error: "VALIDATION_ERROR"` e `message: string[]` do `class-validator`; erros inesperados retornam `500` com `error: "INTERNAL_SERVER_ERROR"` e `message: "Internal server error"` sem vazar detalhes internos.
+- **Pros:** Contrato previsível e tipável no frontend (i18n/tratamento por `error` code estável); separa validação de DTO (`string[]`) de erro de domínio sem expor stack traces.
+- **Cons:** Exige manter um `DomainExceptionFilter` global e mapear todas as exceções de domínio no Error Catalog.
+
+### Option B: Formato padrão nativo do NestJS (`HttpException` default)
+
+- Usa diretamente as exceções HTTP nativas do NestJS (`{ statusCode, message, error }` com `error` sendo a descrição HTTP textual como `"Bad Request"` / `"Conflict"`).
+- **Pros:** Zero código de filter customizado.
+- **Cons:** Não fornece códigos de erro de domínio estáveis para o frontend distinguir casos como `INVALID_CONFIRMATION_TOKEN` vs `VALIDATION_ERROR`, além de divergir das regras do repositório.
+
+**Recommendation:** Option A — padroniza o contrato HTTP de erro entre backend e frontend como `{ statusCode: number, error: string, message: string | string[] }` via `DomainExceptionFilter`, usando códigos estáveis em `SCREAMING_SNAKE_CASE`, `VALIDATION_ERROR` com `string[]` para falhas de `ValidationPipe` (400) e `INTERNAL_SERVER_ERROR` genérico para 500 sem vazamento de detalhes.
+
+**Decision:** Option A
 
 ---
 
@@ -447,15 +465,27 @@ _Subprojects in scope:_
 
 **Scope:** Backend
 
-**Capability:** Cadastro de usuário com e-mail e senha; Redefinição de senha
+**Capability:** Transversal — covers: "Cadastro de usuário com e-mail e senha", "Recuperação de senha: solicitação via e-mail → link com token → redefinição"
 
 **Context:** Precisa equilibrar segurança contra força bruta/DoS com usabilidade, alinhado ao hash `argon2id` (TD-03) e ao NIST SP 800-63B / OWASP Password Storage Cheat Sheet.
 
-**Decision:**
+**Options:**
 
-- Comprimento mínimo de **8 caracteres** e máximo de **128 caracteres** (previne DoS de memória/CPU no `argon2id`).
-- Sem regras arbitrárias de composição (maiúsculas/símbolos obrigatórios), conforme NIST SP 800-63B.
-- Não aplicar `trim()` na senha (preservar espaços intencionais fornecidos pelo usuário).
+### Option A: Comprimento de 8 a 128 caracteres, sem composição obrigatória e sem `trim()`
+
+- Exige comprimento mínimo de **8 caracteres** e máximo de **128 caracteres** (previne DoS de memória/CPU no `argon2id`), sem regras arbitrárias de composição (maiúsculas/símbolos obrigatórios) e preservando espaços intencionais fornecidos pelo usuário (sem `trim()`).
+- **Pros:** Segue integralmente o NIST SP 800-63B e o OWASP Password Storage Cheat Sheet; protege `argon2id` contra payloads gigantes sem prejudicar passphrases.
+- **Cons:** Permite senhas simples com >= 8 chars caso não haja bloqueio de senhas comuns (fora de escopo na Fase 02).
+
+### Option B: Regras clássicas de composição (maiúscula, minúscula, número, símbolo) com limite de 72 bytes
+
+- Exige classes de caracteres obrigatórias no DTO e limita em 72 caracteres/bytes.
+- **Pros:** Familiar em sistemas legados.
+- **Cons:** Contraria NIST SP 800-63B (induz padrões previsíveis pelos usuários); o limite de 72 bytes é legado do `bcrypt` e desnecessário com `argon2id`.
+
+**Recommendation:** Option A — adota comprimento mínimo de 8 e máximo de 128 caracteres (protegendo `argon2id` contra DoS), sem regras arbitrárias de composição e sem `trim()`, em conformidade com NIST SP 800-63B e OWASP.
+
+**Decision:** Option A
 
 ---
 
@@ -463,22 +493,28 @@ _Subprojects in scope:_
 
 **Scope:** Backend
 
-**Capability:** Proteção contra brute force e enumeração nos endpoints de autenticação
+**Capability:** Transversal — covers: "Cadastro de usuário com e-mail e senha", "Confirmação de conta via e-mail com link de ativação", "Login e controle de sessão do usuário", "Recuperação de senha: solicitação via e-mail → link com token → redefinição"
 
-**Context:** O `@nestjs/throttler` (armazenamento em memória, chave por IP) protege rotas públicas e sensíveis de auth.
+**Context:** O `@nestjs/throttler` (armazenamento em memória, chave por IP) protege rotas públicas e sensíveis de auth contra força bruta e enumeração.
 
-**Decision:**
+**Options:**
 
-- **Global padrão:** `60` requisições por `60s` por IP.
-- **Overrides por endpoint (`@Throttle`):**
-  - `POST /auth/login`: `5` req / `60s`
-  - `POST /auth/register`: `5` req / `60s`
-  - `POST /auth/password-resets`: `3` req / `60s`
-  - `POST /auth/confirmations/resend`: `3` req / `60s`
-  - `POST /auth/password-resets/confirm`: `5` req / `60s`
-  - `POST /auth/confirmations`: `10` req / `60s`
-  - `POST /auth/refresh`: `20` req / `60s`
-- Em `NODE_ENV=test`, o throttling pode ser desabilitado por configuração (`THROTTLE_ENABLED=false` ou `skipIf`) para evitar interferência entre testes E2E sequenciais, mantendo specs dedicadas para validar o bloqueio `429`.
+### Option A: Limite global `60/60s` por IP com overrides estritos por endpoint sensível
+
+- Define limite global padrão de `60` req / `60s` por IP e overrides via `@Throttle`: `POST /auth/login` (`5/60s`), `POST /auth/register` (`5/60s`), `POST /auth/password-resets` (`3/60s`), `POST /auth/confirmations/resend` (`3/60s`), `POST /auth/password-resets/confirm` (`5/60s`), `POST /auth/confirmations` (`10/60s`), `POST /auth/refresh` (`20/60s`). Em `NODE_ENV=test`, permite desabilitar por configuração (`THROTTLE_ENABLED=false` ou `skipIf`) mantendo specs dedicadas para validar o bloqueio `429`.
+- **Pros:** Protege especificamente os vetores de brute force e spam de e-mail (3 req/min em envio de e-mail) sem restringir navegação normal (`GET /auth/me`); evita flakiness nos E2E sequenciais.
+- **Cons:** Requer configuração explícita de `@Throttle` em cada rota de auth e flag dedicada para testes E2E.
+
+### Option B: Apenas limite global uniforme sem overrides por endpoint
+
+- Aplica um único teto global (ex.: `60/60s` ou `10/60s`) para toda a API sem granularidade por rota.
+- **Pros:** Configuração mínima no `ThrottlerModule.forRoot`.
+- **Cons:** Um limite alto (`60/60s`) não mitiga brute force em login/envio de e-mail; um limite baixo (`10/60s`) quebra fluxos legítimos de navegação.
+
+**Recommendation:** Option A — usa `@nestjs/throttler` em memória com limite global `60/60s` por IP e overrides estritos (`POST /auth/login` `5/60s`, `POST /auth/register` `5/60s`, `POST /auth/password-resets` `3/60s`, `POST /auth/confirmations/resend` `3/60s`, `POST /auth/password-resets/confirm` `5/60s`, `POST /auth/confirmations` `10/60s`, `POST /auth/refresh` `20/60s`), com `THROTTLE_ENABLED=false` opcional em `NODE_ENV=test` e specs dedicadas para `429`.
+
+**Decision:** Option A
+**Libraries:** @nestjs/throttler
 
 ---
 
@@ -497,10 +533,10 @@ _Subprojects in scope:_
 | TD-09 | Backend     | Unicidade do handle do canal                 | B — Normalização NFD + sanitização + fallback + sufixo base36 em colisão                 | B      |
 | TD-10 | Cross-layer | Política de enumeração e respostas de erro   | C — Híbrido: recuperação/reenvio `204`, login `401`/`403`, cadastro `409`                | C      |
 | TD-11 | Backend     | Verificação de e-mails nos e2e               | B — SMTP real para Mailpit + API HTTP                                                    | B      |
-| TD-12 | Cross-layer | Contrato de endpoints e modelagem inicial    | `register` `{ email, password }`, `Channel` (`id, userId, handle, name`), `GET /auth/me` | —      |
-| TD-13 | Cross-layer | Formato padrão de erro (`ApiErrorEnvelope`)  | `{ statusCode, error, message }` via `DomainExceptionFilter`                             | —      |
-| TD-14 | Backend     | Política de senha                            | 8 a 128 caracteres (NIST 800-63B / OWASP), sem trim                                      | —      |
-| TD-15 | Backend     | Rate limiting (`@nestjs/throttler`)          | Global `60/60s` + limites estritos por endpoint sensível                                 | —      |
+| TD-12 | Cross-layer | Contrato de endpoints e modelagem inicial    | A — `register` `{ email, password }`, `Channel` enxuto, `GET /auth/me`                   | A      |
+| TD-13 | Cross-layer | Formato padrão de erro (`ApiErrorEnvelope`)  | A — `{ statusCode, error, message }` via `DomainExceptionFilter`                         | A      |
+| TD-14 | Backend     | Política de senha                            | A — 8 a 128 caracteres (NIST 800-63B / OWASP), sem trim                                  | A      |
+| TD-15 | Backend     | Rate limiting (`@nestjs/throttler`)          | A — Global `60/60s` + limites estritos por endpoint sensível                             | A      |
 
 ## Notas
 

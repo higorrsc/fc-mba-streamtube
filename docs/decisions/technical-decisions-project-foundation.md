@@ -1,7 +1,7 @@
 ---
 scope_type: phase
 related_phases: [1]
-status: finalized
+status: decided
 date: 2026-12-03
 scope_description: "Fundação do projeto (Fase 01) — monorepo, Docker Compose, variáveis de ambiente, TypeORM/PostgreSQL (migrations e seeds), testes com banco e fundação de IA"
 ---
@@ -45,7 +45,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — os subprojetos rodam em containers Docker isolados e não compartilham código em runtime neste momento; manter diretórios independentes evita atrito de Dockerfiles e lockfiles sem impedir uma migração futura caso surja `packages/*`.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
@@ -79,7 +79,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option B — um `compose.yaml` único na raiz centraliza `db`, `nestjs-api` e futuros serviços (`next-frontend`, `mailpit`, `minio`, fila) com resolução previsível de rede e variáveis de ambiente, evitando armadilhas de caminhos relativos do `include:`.
 
-**Decision:** Opção C
+**Decision:** Option C
 
 ---
 
@@ -107,7 +107,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — centralizar `.env` e `.env.example` na raiz mantém `compose.yaml` e `nestjs-api` sincronizados com uma única fonte de verdade para as credenciais do PostgreSQL (`DB_HOST=db` conforme regra de rede Docker do `AGENTS.md`).
 
-**Decision:** Opção B
+**Decision:** Option B
 
 ---
 
@@ -141,7 +141,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — Zod é suportado nativamente pelo `validationSchema` do `@nestjs/config` no NestJS 12 via Standard Schema, oferece inferência de tipos e coerção limpa (`z.coerce.number()`) sem boilerplate.
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** zod, @nestjs/config
 
 ---
 
@@ -175,7 +176,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — manter `migrationsRun: false` na API e executar migrations via CLI explícita (`typeorm-ts-node-esm`) segue as melhores práticas de produção e a skill `typeorm`, deixando os testes automatizados responsáveis por preparar seu próprio banco de teste.
 
-**Decision:** Opção B
+**Decision:** Option B
+**Libraries:** typeorm
 
 ---
 
@@ -209,7 +211,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — um runner standalone via `NestFactory.createApplicationContext` em `src/database/seeds/` funciona nativamente com ESM, TypeScript 6 e NestJS 12, além de permitir reutilizar repositórios e serviços do domínio nas fases seguintes.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
@@ -243,7 +245,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — criar `streamtube_test` via `docker-entrypoint-initdb.d/` e configurar `fileParallelism: false` no Vitest para integração e E2E entrega isolamento entre dev e testes sem precisar expor o Docker socket dentro do container `nestjs-api`.
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** vitest
 
 ---
 
@@ -277,7 +280,8 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — `@nestjs/terminus` com `TypeOrmHealthIndicator` valida a conexão real com o PostgreSQL desde a Fase 01 com padrão oficial do ecossistema NestJS.
 
-**Decision:** Opção A
+**Decision:** Option A
+**Libraries:** @nestjs/terminus
 
 ---
 
@@ -311,7 +315,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — corrigir os `AGENTS.md` para a realidade do repositório e adicionar a skill `testing-guide-nestjs-project` mantém a fundação de IA consistente, agnóstica de ferramenta e pronta para as próximas fases.
 
-**Decision:** Opção A
+**Decision:** Option A
 
 ---
 
