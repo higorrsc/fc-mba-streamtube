@@ -3,9 +3,9 @@ kind: task
 name: task-nestjs-openapi-docs
 test_specs_aware: true
 sources_mtime:
-  docs/tasks/task-nestjs-openapi-docs/context.md: "2026-12-09 10:29:57.900884797 -0300"
+  docs/tasks/task-nestjs-openapi-docs/context.md: "2026-12-09 11:03:00.008462126 -0300"
   docs/tasks/task-nestjs-openapi-docs/library-refs.md: "2026-12-09 10:29:42.548888466 -0300"
-  docs/decisions/technical-decisions-nestjs-openapi-docs.md: "2026-12-09 10:29:05.504896635 -0300"
+  docs/decisions/technical-decisions-nestjs-openapi-docs.md: "2026-12-09 10:57:00.436533351 -0300"
   docs/decisions/technical-decisions-auth-backend.md: "2026-12-09 09:45:39.181454355 -0300"
   docs/phases/phase-02-auth-backend/context.md: "2026-12-09 09:53:35.441348414 -0300"
 ---
@@ -72,6 +72,34 @@ Decisões pendentes de documentação OpenAPI no NestJS: exportação de openapi
 - Executar `npm run openapi:export` em `nestjs-project/` gera `nestjs-project/openapi.json` válido sem iniciar servidor HTTP em porta de rede
 - `nestjs-project/openapi.json` contém as chaves `openapi`, `paths` e `components` refletindo os controllers e DTOs registrados no `AppModule`
 - `nestjs-project/openapi.json` é gerado com sucesso mesmo quando `NODE_ENV=production` e `SWAGGER_ENABLED=false`
+
+---
+
+### SI-3 (amendment of SI-2) — Decorar controllers e DTOs com `@nestjs/swagger` e regenerar `openapi.json`
+
+**Description:** Adicionar decorators explícitos do `@nestjs/swagger` (`@ApiTags`, `@ApiOperation`, `@ApiResponse`, `@ApiProperty`, `@ApiCookieAuth`, `@ApiExtraModels`) nos controllers e DTOs do `nestjs-project` e regenerar `nestjs-project/openapi.json` com parâmetros de request, schemas de response, erros (`ApiErrorEnvelope`) e status codes completos.
+
+**Technical actions:**
+
+1. Decorar os DTOs em `nestjs-project/src/auth/dto/*.dto.ts` e `nestjs-project/src/common/openapi/api-error-envelope.dto.ts` com `@ApiProperty` / `@ApiPropertyOptional` (exemplos, formatos, limites `minLength`/`maxLength`, `enum` e descrições — per `nestjs-openapi-docs/TD-01` Revision `2026-12-09` e `auth-backend/TD-13`, `auth-backend/TD-14`).
+2. Decorar `nestjs-project/src/auth/auth.controller.ts` com `@ApiTags('auth')`, `@ApiOperation`, `@ApiBody` (quando aplicável), `@ApiResponse` para cada status code de sucesso (`200`, `201`, `204`) e erro (`400`, `401`, `403`, `409`, `429` referenciando `ApiErrorEnvelopeDto`), e `@ApiCookieAuth('access_token')` nos endpoints autenticados (`POST /auth/logout`, `GET /auth/me`) (per `nestjs-openapi-docs/TD-01` Revision `2026-12-09` e `auth-backend/TD-12`).
+3. Decorar `nestjs-project/src/health/health.controller.ts` e `nestjs-project/src/app.controller.ts` com `@ApiTags`, `@ApiOperation` e `@ApiResponse` para seus respectivos status codes (`200`, `503`) (per `nestjs-openapi-docs/TD-01` Revision `2026-12-09`).
+4. Executar `npm run openapi:export` em `nestjs-project/` para regenerar `nestjs-project/openapi.json` com os novos schemas e respostas detalhadas (per `nestjs-openapi-docs/TD-01`).
+
+**Tests:**
+
+| Artifact             | Layer                                                                                                              | Test file                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `export-openapi.ts`  | Integration: `openapi.json` contém `requestBody`, schemas de `response`, `ApiErrorEnvelopeDto` e `security` cookie | `nestjs-project/src/scripts/export-openapi.integration-spec.ts` |
+
+**Dependencies:** SI-2 — estende o artefato `nestjs-project/openapi.json` gerado em `SI-2`
+
+**Acceptance criteria:**
+
+- `nestjs-project/openapi.json` contém `requestBody` com schema referenciado para todos os endpoints `POST /auth/*` que recebem payload
+- `nestjs-project/openapi.json` contém respostas documentadas para cada status code de sucesso e erro (incluindo `400`, `401`, `403`, `409`, `429` com schema `ApiErrorEnvelopeDto`)
+- `GET /auth/me` e `POST /auth/logout` declaram requisito de segurança `access_token` (`cookie`) no `openapi.json`
+- Todos os DTOs em `components.schemas` possuem propriedades tipadas com constraints/exemplos via `@ApiProperty`
 
 ---
 
@@ -144,6 +172,7 @@ _No existing files require refactor — Setup SI is the only application of this
 ```text
 SI-1 (root — Configurar SWAGGER_ENABLED e exposição condicional do Swagger UI)
 └── SI-2 — depends on SI-1 (reutiliza createSwaggerConfig() para exportar nestjs-project/openapi.json)
+    └── SI-3 (amendment of SI-2) — depends on SI-2 (decora controllers/DTOs e regenera openapi.json)
 ```
 
 ---
@@ -152,6 +181,7 @@ SI-1 (root — Configurar SWAGGER_ENABLED e exposição condicional do Swagger U
 
 - [ ] SI-1 — Configurar `SWAGGER_ENABLED` e exposição condicional do Swagger UI (`/docs` e `/docs-json`)
 - [ ] SI-2 — Criar script de exportação estática de `nestjs-project/openapi.json` e documentar consumo `openapi-typescript`
+- [ ] SI-3 (amendment of SI-2) — Decorar controllers e DTOs com `@nestjs/swagger` e regenerar `openapi.json`
 
 **Full test suites:**
 
