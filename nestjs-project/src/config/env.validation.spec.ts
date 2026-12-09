@@ -40,6 +40,7 @@ describe('env validationSchema', () => {
         THROTTLE_ENABLED: true,
         THROTTLE_TTL_MS: 60000,
         THROTTLE_LIMIT: 60,
+        SWAGGER_ENABLED: true,
       });
     }
   });
@@ -137,5 +138,66 @@ describe('env validationSchema', () => {
         THROTTLE_ENABLED: '1',
       }).success,
     ).toBe(false);
+  });
+
+  describe('SWAGGER_ENABLED', () => {
+    it('defaults to true when NODE_ENV is development or test', () => {
+      const devResult = validationSchema.safeParse({
+        ...validEnv,
+        NODE_ENV: 'development',
+      });
+      const testResult = validationSchema.safeParse({
+        ...validEnv,
+        NODE_ENV: 'test',
+      });
+
+      expect(devResult.success).toBe(true);
+      expect(testResult.success).toBe(true);
+      if (devResult.success && testResult.success) {
+        expect(devResult.data.SWAGGER_ENABLED).toBe(true);
+        expect(testResult.data.SWAGGER_ENABLED).toBe(true);
+      }
+    });
+
+    it('defaults to false when NODE_ENV is production', () => {
+      const result = validationSchema.safeParse({
+        ...validEnv,
+        NODE_ENV: 'production',
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.SWAGGER_ENABLED).toBe(false);
+      }
+    });
+
+    it('allows explicit opt-in in production and opt-out in development', () => {
+      const prodOptIn = validationSchema.safeParse({
+        ...validEnv,
+        NODE_ENV: 'production',
+        SWAGGER_ENABLED: 'true',
+      });
+      const devOptOut = validationSchema.safeParse({
+        ...validEnv,
+        NODE_ENV: 'development',
+        SWAGGER_ENABLED: 'false',
+      });
+
+      expect(prodOptIn.success).toBe(true);
+      expect(devOptOut.success).toBe(true);
+      if (prodOptIn.success && devOptOut.success) {
+        expect(prodOptIn.data.SWAGGER_ENABLED).toBe(true);
+        expect(devOptOut.data.SWAGGER_ENABLED).toBe(false);
+      }
+    });
+
+    it('fails when SWAGGER_ENABLED is not a valid boolean string', () => {
+      const result = validationSchema.safeParse({
+        ...validEnv,
+        SWAGGER_ENABLED: 'yes',
+      });
+
+      expect(result.success).toBe(false);
+    });
   });
 });
