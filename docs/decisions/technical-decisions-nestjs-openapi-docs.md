@@ -49,6 +49,10 @@ _Subprojects in scope:_
 
 **Libraries:** @nestjs/swagger, openapi-typescript
 
+**Revisions:**
+
+- **2026-12-09:** Exigir decorators `@nestjs/swagger` (`@ApiOperation`, `@ApiResponse`, `@ApiProperty`, `@ApiCookieAuth`) nos controllers/DTOs para enriquecer `openapi.json`. _Rationale:_ o `openapi.json` gerado apenas pelo plugin CLI ficou genérico, sem detalhes de parâmetros de request, payloads de response, schemas de erro (`ApiErrorEnvelope`) nem status codes explícitos.
+
 ---
 
 ## TD-02: Política de exposição da documentação OpenAPI (`/docs` e `/docs-json`) por ambiente
