@@ -65,11 +65,26 @@ export class AuthController {
   @HttpCode(HttpStatus.CREATED)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Register a new user account and default channel' })
-  @ApiCreatedResponse({ type: AuthUserResponseDto })
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiConflictResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiCreatedResponse({
+    description: 'User account and default channel created',
+    type: AuthUserResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (VALIDATION_ERROR)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiConflictResponse({
+    description: 'Email already registered (EMAIL_ALREADY_EXISTS)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (5 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   register(@Body() dto: RegisterDto): Promise<AuthUserResponseDto> {
     return this.authRegistrationService.register(dto.email, dto.password);
   }
@@ -79,11 +94,23 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Confirm user account with single-use token' })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiConflictResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({ description: 'Account confirmed' })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (VALIDATION_ERROR)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiConflictResponse({
+    description: 'Invalid, expired, or already used confirmation token',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (10 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   confirmAccount(@Body() dto: ConfirmAccountDto): Promise<void> {
     return this.authRegistrationService.confirmAccount(dto.token);
   }
@@ -93,10 +120,21 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Resend account confirmation email' })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({
+    description: 'Confirmation email queued if account exists and is unconfirmed',
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (VALIDATION_ERROR)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (3 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   resendConfirmation(@Body() dto: ResendConfirmationDto): Promise<void> {
     return this.authRegistrationService.resendConfirmation(dto.email);
   }
@@ -106,12 +144,30 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Authenticate user and set httpOnly auth cookies' })
-  @ApiOkResponse({ type: AuthUserResponseDto })
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiUnauthorizedResponse({ type: ApiErrorEnvelope })
-  @ApiForbiddenResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiOkResponse({
+    description: 'Authenticated user and channel; sets httpOnly cookies',
+    type: AuthUserResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (VALIDATION_ERROR)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Invalid credentials (INVALID_CREDENTIALS)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiForbiddenResponse({
+    description: 'Account email not confirmed (EMAIL_NOT_CONFIRMED)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (5 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -126,10 +182,21 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Rotate refresh token and issue new access JWT' })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({
+    description: 'Tokens rotated and new httpOnly cookies set',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing, invalid, expired, or reused refresh token',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (20 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -155,9 +222,15 @@ export class AuthController {
   @Public()
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth('access_token')
   @ApiOperation({ summary: 'Revoke refresh token family and clear cookies' })
-  @ApiNoContentResponse()
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({
+    description: 'Session revoked and auth cookies cleared',
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
   async logout(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -174,10 +247,21 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 3, ttl: 60_000 } })
   @ApiOperation({ summary: 'Request a password reset email' })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({
+    description: 'Password reset email queued if account exists',
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (VALIDATION_ERROR)',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (3 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   requestPasswordReset(@Body() dto: RequestPasswordResetDto): Promise<void> {
     return this.authPasswordResetService.requestPasswordReset(dto.email);
   }
@@ -187,10 +271,21 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Confirm password reset and revoke all sessions' })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ type: ApiErrorEnvelope })
-  @ApiUnsupportedMediaTypeResponse({ type: ApiErrorEnvelope })
-  @ApiTooManyRequestsResponse({ type: ApiErrorEnvelope })
+  @ApiNoContentResponse({
+    description: 'Password updated and active sessions revoked',
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed or invalid/expired reset token',
+    type: ApiErrorEnvelope,
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    description: 'Content-Type must be application/json',
+    type: ApiErrorEnvelope,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Rate limit exceeded (5 requests / 60s)',
+    type: ApiErrorEnvelope,
+  })
   confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto): Promise<void> {
     return this.authPasswordResetService.confirmPasswordReset(
       dto.token,
@@ -201,8 +296,14 @@ export class AuthController {
   @Get('me')
   @ApiCookieAuth('access_token')
   @ApiOperation({ summary: 'Get the currently authenticated user and channel' })
-  @ApiOkResponse({ type: AuthUserResponseDto })
-  @ApiUnauthorizedResponse({ type: ApiErrorEnvelope })
+  @ApiOkResponse({
+    description: 'Authenticated user profile and default channel',
+    type: AuthUserResponseDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Missing or invalid access_token cookie',
+    type: ApiErrorEnvelope,
+  })
   async getMe(
     @CurrentUser() currentUser: AuthenticatedUser,
   ): Promise<AuthUserResponseDto> {

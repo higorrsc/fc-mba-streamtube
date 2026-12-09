@@ -34,6 +34,27 @@ describe('exportOpenApi (integration)', () => {
     expect(parsed).toHaveProperty('components');
     expect(document.paths).toHaveProperty('/auth/login');
     expect(document.paths).toHaveProperty('/health');
+
+    const registerOp = document.paths['/auth/register']?.post;
+    expect(registerOp?.requestBody).toBeDefined();
+    expect(registerOp?.responses).toHaveProperty('201');
+    expect(registerOp?.responses).toHaveProperty('400');
+    expect(registerOp?.responses).toHaveProperty('409');
+    expect(registerOp?.responses).toHaveProperty('429');
+
+    const loginOp = document.paths['/auth/login']?.post;
+    expect(loginOp?.responses).toHaveProperty('401');
+    expect(loginOp?.responses).toHaveProperty('403');
+
+    const meOp = document.paths['/auth/me']?.get;
+    expect(meOp?.security).toContainEqual({ access_token: [] });
+
+    const logoutOp = document.paths['/auth/logout']?.post;
+    expect(logoutOp?.security).toContainEqual({ access_token: [] });
+
+    expect(document.components?.schemas).toHaveProperty('ApiErrorEnvelope');
+    expect(document.components?.schemas).toHaveProperty('RegisterDto');
+    expect(document.components?.schemas).toHaveProperty('AuthUserResponseDto');
   });
 
   it('exports openapi.json even when NODE_ENV=production and SWAGGER_ENABLED=false', async () => {

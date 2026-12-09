@@ -7,18 +7,20 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Service greeting message",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "example": "Hello World!"
                 }
               }
             }
           }
         },
+        "summary": "Root service greeting",
         "tags": [
-          "App"
+          "app"
         ]
       }
     },
@@ -107,8 +109,9 @@
             }
           }
         },
+        "summary": "Check API and PostgreSQL database health",
         "tags": [
-          "Health"
+          "health"
         ]
       }
     },
@@ -128,7 +131,7 @@
         },
         "responses": {
           "201": {
-            "description": "",
+            "description": "User account and default channel created",
             "content": {
               "application/json": {
                 "schema": {
@@ -138,7 +141,7 @@
             }
           },
           "400": {
-            "description": "",
+            "description": "Validation failed (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -148,7 +151,7 @@
             }
           },
           "409": {
-            "description": "",
+            "description": "Email already registered (EMAIL_ALREADY_EXISTS)",
             "content": {
               "application/json": {
                 "schema": {
@@ -158,7 +161,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -168,7 +171,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (5 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -200,10 +203,10 @@
         },
         "responses": {
           "204": {
-            "description": ""
+            "description": "Account confirmed"
           },
           "400": {
-            "description": "",
+            "description": "Validation failed (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -213,7 +216,7 @@
             }
           },
           "409": {
-            "description": "",
+            "description": "Invalid, expired, or already used confirmation token",
             "content": {
               "application/json": {
                 "schema": {
@@ -223,7 +226,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -233,7 +236,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (10 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -265,10 +268,10 @@
         },
         "responses": {
           "204": {
-            "description": ""
+            "description": "Confirmation email queued if account exists and is unconfirmed"
           },
           "400": {
-            "description": "",
+            "description": "Validation failed (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -278,7 +281,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -288,7 +291,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (3 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -320,7 +323,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "Authenticated user and channel; sets httpOnly cookies",
             "content": {
               "application/json": {
                 "schema": {
@@ -330,7 +333,7 @@
             }
           },
           "400": {
-            "description": "",
+            "description": "Validation failed (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -340,7 +343,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "Invalid credentials (INVALID_CREDENTIALS)",
             "content": {
               "application/json": {
                 "schema": {
@@ -350,7 +353,7 @@
             }
           },
           "403": {
-            "description": "",
+            "description": "Account email not confirmed (EMAIL_NOT_CONFIRMED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -360,7 +363,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -370,7 +373,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (5 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -392,10 +395,10 @@
         "parameters": [],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Tokens rotated and new httpOnly cookies set"
           },
           "401": {
-            "description": "",
+            "description": "Missing, invalid, expired, or reused refresh token",
             "content": {
               "application/json": {
                 "schema": {
@@ -405,7 +408,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -415,7 +418,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (20 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -437,10 +440,10 @@
         "parameters": [],
         "responses": {
           "204": {
-            "description": ""
+            "description": "Session revoked and auth cookies cleared"
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -450,6 +453,11 @@
             }
           }
         },
+        "security": [
+          {
+            "access_token": []
+          }
+        ],
         "summary": "Revoke refresh token family and clear cookies",
         "tags": [
           "auth"
@@ -472,10 +480,10 @@
         },
         "responses": {
           "204": {
-            "description": ""
+            "description": "Password reset email queued if account exists"
           },
           "400": {
-            "description": "",
+            "description": "Validation failed (VALIDATION_ERROR)",
             "content": {
               "application/json": {
                 "schema": {
@@ -485,7 +493,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -495,7 +503,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (3 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -527,10 +535,10 @@
         },
         "responses": {
           "204": {
-            "description": ""
+            "description": "Password updated and active sessions revoked"
           },
           "400": {
-            "description": "",
+            "description": "Validation failed or invalid/expired reset token",
             "content": {
               "application/json": {
                 "schema": {
@@ -540,7 +548,7 @@
             }
           },
           "415": {
-            "description": "",
+            "description": "Content-Type must be application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -550,7 +558,7 @@
             }
           },
           "429": {
-            "description": "",
+            "description": "Rate limit exceeded (5 requests / 60s)",
             "content": {
               "application/json": {
                 "schema": {
@@ -572,7 +580,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Authenticated user profile and default channel",
             "content": {
               "application/json": {
                 "schema": {
@@ -582,7 +590,7 @@
             }
           },
           "401": {
-            "description": "",
+            "description": "Missing or invalid access_token cookie",
             "content": {
               "application/json": {
                 "schema": {
