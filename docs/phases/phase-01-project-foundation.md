@@ -182,7 +182,7 @@ Estabelecer a fundação do monorepo StreamTube com ambiente Docker Compose func
 **Technical actions:**
 
 - Update root `AGENTS.md` to reference NestJS 12 (`^12.0.1`) instead of NestJS 11.
-- Update `nestjs-project/AGENTS.md` to replace Jest, ESLint, and `noImplicitAny off` references with Vitest 4 (`fileParallelism: false`, `vitest.config.ts`, `vitest.config.e2e.ts`), `oxlint`, `strict: true`, `nestjs-project/.env`, and the `migration:*` and `seed` commands, removing stale `.claude/rules/nestjs-testing.md` references.
+- Update `nestjs-project/AGENTS.md` to replace Jest, ESLint, and `noImplicitAny off` references with Vitest 4 (`fileParallelism: false`, `vitest.config.ts`, `vitest.config.e2e.ts`), `oxlint`, `strict: true`, `nestjs-project/.env`, and the `migration:*` and `seed` commands, removing stale `.agents/rules/nestjs-testing.md` references.
 - Update `.agents/skills/testing-guide-nestjs-project/SKILL.md` to reference NestJS 12 + Vitest 4 instead of NestJS 11 + Jest 30 + ts-jest 29.
 
 **Dependencies:** SI-01.6

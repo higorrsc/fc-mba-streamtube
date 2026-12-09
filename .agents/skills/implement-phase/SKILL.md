@@ -23,7 +23,7 @@ The user may also request **continuous mode** at the start of the session with p
 ## Context — read before implementing
 
 1. **The phase document** — `docs/phases/phase-NN-*.md`. This is the primary source. Parse Objective, Step Implementations (each with Description, Technical actions, Tests, Dependencies, Acceptance criteria), Technical Specifications, Dependency Map, and Deliverables.
-2. **Testing guide skill** — for each target subproject, use the Skill tool to load `testing-guide-{subproject}` if present. It defines how to write and run tests at each layer (Unit, Integration, E2E) for that subproject. The Tests section of each SI tells you **which** files to create; the testing guide tells you **how** to write them.
+2. **Testing guide skill** — for each target subproject, load `testing-guide-{subproject}` if present. It defines how to write and run tests at each layer (Unit, Integration, E2E) for that subproject. The Tests section of each SI tells you **which** files to create; the testing guide tells you **how** to write them.
 
 ## Progress file — persistence across sessions
 
@@ -66,7 +66,7 @@ Never skip ahead. Never implement two SIs in parallel in the same run. The guara
 
 ## Set up the SI task list — before entering the per-SI loop
 
-Before implementing the first SI, you **MUST** create a persistent task list that contains **one task per SI** in the phase, in the order they will be executed. Use the `TaskCreate` tool (one call per SI).
+Before implementing the first SI, you **MUST** create a persistent task/step list that contains **one item per SI** in the phase, in the order they will be executed (using your agent's task/checklist tool, if available).
 
 - Task subject format: `SI-NN.X — <SI name>` (e.g., `SI-02.1 — HTTP Infrastructure Foundations`).
 - Task description: a one-line summary of what the SI delivers.
@@ -82,7 +82,7 @@ This list is the visible plan the user can see before any code is written. It mi
 During the per-SI loop:
 
 - Flip the current SI's task to `in_progress` when you start step 1 (Plan the SI).
-- Flip it to `completed` at the beginning of step 6, **before** emitting the per-SI completion report and the "Seguir para SI-NN.X+1?" question. The `TaskUpdate` and progress file update are the last tool calls allowed before the mandatory STOP in default mode (in continuous mode, the per-SI completion report is emitted, then the next SI's `TaskUpdate → in_progress` follows).
+- Flip it to `completed` at the beginning of step 6, **before** emitting the per-SI completion report and the "Seguir para SI-NN.X+1?" question. The task-status update and progress file update are the last tool calls allowed before the mandatory STOP in default mode (in continuous mode, the per-SI completion report is emitted, then the next SI's task is marked `in_progress`).
 - Never skip tasks, never batch updates — one SI's status is changed at a time.
 
 Do **not** merge multiple SIs into one task. Do **not** add ad-hoc tasks for individual technical actions — those live in the per-SI working memory (step 1), not in the persistent task list.
@@ -141,9 +141,9 @@ Wait for the user's guidance. Do not proceed to the next SI until the user unblo
 
 This step is a **hard stop**. After completing an SI you **MUST NOT** begin the next SI without the user's explicit approval (given per-SI in default mode, or upfront when the user requested continuous mode).
 
-- **Default mode (pause — this is the default)**: First, make a `TaskUpdate` call marking the current SI's task as `completed`, then update the progress file (mark the SI as `completed`, record test results and any out-of-scope observations noted during this SI) — these are the final tool calls permitted in this step. Then emit the per-SI completion report (SI id, name, tests passing — or `no tests` if the SI had no Tests section) and emit exactly this question as the final line of your message: **"Seguir para SI-NN.X+1?"** (substitute the next SI's id). Then **STOP**. Do not call any further tools. Do not start reading files for the next SI. Do not update the next SI's task to `in_progress`. Wait for the user's reply in a new turn before doing anything else.
-- **Continuous mode** (only when the user **explicitly** requested it at the start of the session with phrases like "execute tudo", "autopilot", "don't pause between SIs", or "run all at once"): Still perform the `TaskUpdate → completed` and progress file update, and emit the per-SI completion report (SI id, name, tests passing — or `no tests` if the SI had no Tests section), but **skip** the "Seguir para SI-NN.X+1?" question and the STOP. Then proceed directly to step 1 of the next SI. If you are unsure whether continuous mode was requested, assume default mode and pause.
-- **Last SI of the phase**: Still perform the `TaskUpdate → completed` and progress file update (same as the other modes); the per-SI completion report is folded into the phase-level Completion report (see section below), so skip the per-SI report, the question, and the STOP, and go straight to final verification.
+- **Default mode (pause — this is the default)**: First, mark the current SI's task as `completed` in the task list, then update the progress file (mark the SI as `completed`, record test results and any out-of-scope observations noted during this SI) — these are the final tool calls permitted in this step. Then emit the per-SI completion report (SI id, name, tests passing — or `no tests` if the SI had no Tests section) and emit exactly this question as the final line of your message: **"Seguir para SI-NN.X+1?"** (substitute the next SI's id). Then **STOP**. Do not call any further tools. Do not start reading files for the next SI. Do not update the next SI's task to `in_progress`. Wait for the user's reply in a new turn before doing anything else.
+- **Continuous mode** (only when the user **explicitly** requested it at the start of the session with phrases like "execute tudo", "autopilot", "don't pause between SIs", or "run all at once"): Still mark the task `completed` and update the progress file, and emit the per-SI completion report (SI id, name, tests passing — or `no tests` if the SI had no Tests section), but **skip** the "Seguir para SI-NN.X+1?" question and the STOP. Then proceed directly to step 1 of the next SI. If you are unsure whether continuous mode was requested, assume default mode and pause.
+- **Last SI of the phase**: Still mark the task `completed` and update the progress file (same as the other modes); the per-SI completion report is folded into the phase-level Completion report (see section below), so skip the per-SI report, the question, and the STOP, and go straight to final verification.
 
 Violating this stop is the single most common failure mode of this skill. Treat "Seguir para SI-NN.X+1?" as a terminator, not a rhetorical question.
 
@@ -173,7 +173,7 @@ Mark the progress file's `Status` as `completed`. Git operations (add, commit, p
 ## Rules
 
 - The phase plan is the contract. Do not add SIs, drop SIs, or change SI boundaries mid-execution. If the plan is wrong, stop and ask the user to revise it via `plan-phase`.
-- Before the first SI, create the SI task list (one `TaskCreate` per SI, in order) so the user sees the full plan. Flip each task's status exactly at the boundaries defined in step 1 (`in_progress`) and step 6 (`completed`).
+- Before the first SI, create the SI task list (one item per SI, in order) so the user sees the full plan. Flip each task's status exactly at the boundaries defined in step 1 (`in_progress`) and step 6 (`completed`).
 - Respect dependency order — never implement an SI whose dependencies are not yet complete (tests passing where the SI has a Tests section).
 - One SI at a time. No parallel implementation within the same phase run.
 - Run only the SI's own tests during the loop. Save the full suite for final verification.

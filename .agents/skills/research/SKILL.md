@@ -55,7 +55,7 @@ Before identifying decisions, determine what the scope spans — along two indep
 
 1. `docs/project-plan.md`'s `### Subprojects` section, if present.
 2. The repo root directory listing (subproject dirs are typically at the root, named after their stack/framework).
-3. **If the role-to-directory mapping is still ambiguous** (e.g., multiple candidates for "backend", or unclear which dir is "frontend"), ask the user via `AskUserQuestion` before proceeding. Do not guess.
+3. **If the role-to-directory mapping is still ambiguous** (e.g., multiple candidates for "backend", or unclear which dir is "frontend"), ask the user before proceeding. Do not guess.
 
 **Dimension 2 — Repository-transversal concerns:** independent of which subprojects are in play, decide whether the scope also touches monorepo tooling, Docker Compose structure, CI/CD, lint/format config, git hooks, shared TS config, or env management. If yes, the **Repo-wide / Infra & Tooling** category (see below) comes into play.
 
@@ -244,7 +244,7 @@ _Subprojects in scope:_
 - `<subproject-A>/` — {one-line note on this subproject's role in the document, or an explicit "no open decision" justification, e.g., "already initialized; receives config/migrations/seeds"}
 - `<subproject-B>/` — {one-line note, or explicit justification such as "Frontend deferred to Fase 02+ — no TD in this document"}
 
-(Substitute `<subproject-X>` with the actual subproject directory names — resolved per the same hierarchy used elsewhere in this skill: read project layout → cross-reference `docs/project-plan.md` § Subprojects → ask user via `AskUserQuestion` if ambiguous.)
+(Substitute `<subproject-X>` with the actual subproject directory names — resolved per the same hierarchy used elsewhere in this skill: read project layout → cross-reference `docs/project-plan.md` § Subprojects → ask the user if ambiguous.)
 
 ---
 
@@ -427,7 +427,7 @@ The slug is a short, descriptive kebab-case name derived from the research topic
 
 **Slug collision:** handling depends on whether the collision is with a sibling slice of the same phase or with any other doc:
 
-- **Collision with a phase-scope doc of the same NN** (slicing case — the existing doc has `scope_type: phase` and `related_phases: [NN]` matching the target phase) → do NOT auto-suffix. Use `AskUserQuestion` with two options: (a) edit the existing slice (open it and add TDs there); (b) create a new slice with a distinct slug provided by the user. This preserves the slicing model's explicitness — a new slice is a conscious choice, not an accidental suffix.
+- **Collision with a phase-scope doc of the same NN** (slicing case — the existing doc has `scope_type: phase` and `related_phases: [NN]` matching the target phase) → do NOT auto-suffix. Ask the user with two options: (a) edit the existing slice (open it and add TDs there); (b) create a new slice with a distinct slug provided by the user. This preserves the slicing model's explicitness — a new slice is a conscious choice, not an accidental suffix.
 - **Collision with any other doc** (ad-hoc, or phase-scope of a different NN) → keep the current auto-suffix behavior (e.g., `technical-decisions-auth-session-storage.md`). Do not overwrite existing decisions documents. This preserves UX for non-slicing users.
 
 After the user fills in the decisions, this document serves as input for `plan-context`, or stands alone as a reference.
@@ -439,5 +439,5 @@ When this skill finishes generating the decisions doc, the next-step instruction
 - **Recommend `/plan-context <slug>` (NEVER `/plan-resolve`) as the first command.** The pipeline order is `plan-context → plan-validate → plan-resolve`; each stage requires the artifact produced by the previous one (`plan-resolve` aborts with "validation.md not found" if invoked directly; `plan-validate` aborts without `context.md`). Skipping ahead to `/plan-resolve` is always wrong.
 - **The `<slug>` is the slug of the freshly-written doc**, not the slug of any prior/superseded doc, not a phase number, not a task slug from another scope. For phase-scope docs (`scope_type: phase`), the equivalent is the phase number `NN` shortcut. For ad-hoc docs with `related_phases: [NN, ...]`, either the doc's slug or any of the listed phase numbers works (both resolve to the same scope downstream).
 - **Orphan ad-hoc docs (`related_phases: []`) ARE supported by the pipeline.** Per `plan-context/SKILL.md`'s task-mode handling of `scope_type: ad-hoc`, passing the doc's slug as the argument bootstraps `docs/tasks/task-{slug}/` automatically. The user does NOT need to manually create the task dir, and does NOT need to fall back to manual editing of `**Decision:** _[pending]_` fields. The pipeline handles orphan ad-hoc the same as any other ad-hoc doc.
-- **Supersede marker injection is owned by `/plan-resolve`** (per `plan-resolve/SKILL.md` line 43, which authorizes cross-doc edits). Do NOT instruct the user to edit the superseded TD's marker manually. When the new doc's heading or Notes section explicitly cites `"supersedes <slug>/TD-NN"`, `/plan-resolve` reads that signal during its AskUserQuestion processing of the pending TD and injects the marker on the old TD automatically — even when the old doc is in a different decisions file or a different scope.
+- **Supersede marker injection is owned by `/plan-resolve`** (per `plan-resolve/SKILL.md` line 43, which authorizes cross-doc edits). Do NOT instruct the user to edit the superseded TD's marker manually. When the new doc's heading or Notes section explicitly cites `"supersedes <slug>/TD-NN"`, `/plan-resolve` reads that signal when prompting the user on the pending TD and injects the marker on the old TD automatically — even when the old doc is in a different decisions file or a different scope.
 - **Session-context contamination warning.** Earlier turns in the same session may include `/decide` Supersede branch text or other templates that recommend running `/plan-resolve <scope>` directly post-research. Those instructions are bugs being phased out; do NOT echo them. Always emit the canonical `plan-context → plan-validate → plan-resolve` chain above.

@@ -19,10 +19,10 @@ If the audit JSON is missing, do NOT improvise edits — instruct the user to ru
 
 ## Run
 
-Single Bash invocation. The script does hash check, framework gate, edit planning, edit application, scale-gap analysis, and final report — all of it.
+Single shell command invocation. The script does hash check, framework gate, edit planning, edit application, scale-gap analysis, and final report — all of it.
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT:-.}/.agents/skills/figma-apply-tokens-tailwind-v4/scripts/apply.py \
+python3 .agents/skills/figma-apply-tokens-tailwind-v4/scripts/apply.py \
   [--audit docs/figma-audit.json] \
   [--workspace .]
 ```
@@ -46,7 +46,7 @@ python3 ${CLAUDE_PLUGIN_ROOT:-.}/.agents/skills/figma-apply-tokens-tailwind-v4/s
 | `BLOCK_NOT_FOUND`          | "Audit references a destination block that doesn't exist (a CSS selector OR a conditional at-rule). The script's stderr message identifies the missing level and prints a copy-pasteable empty-block snippet — paste it into the CSS file, re-run `/figma-audit-tokens`, then re-invoke this skill." |
 | `NAMING_COLLISION`         | "Two Figma vars map to the same CSS name. Rename one in Figma, then re-run `/figma-audit-tokens`."                                                                                                                                                                                                   |
 
-In every recovery, propose the action and stop — do NOT improvise edits, fall back to manual `Edit` calls, or try to auto-fix the audit JSON.
+In every recovery, propose the action and stop — do NOT improvise edits, fall back to manual file edits, or try to auto-fix the audit JSON.
 
 ## Out of scope (the script does NOT do these)
 

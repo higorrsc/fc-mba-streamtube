@@ -1,6 +1,6 @@
 ---
 name: simplify-code
-description: Simplify, review, and clean up code across any programming language or AI agent without changing external behavior. Use when the user asks to simplify code, do a code review, clean up dead code or over-engineering, refactor for readability, or run a Claude Code simplify-style pass on diffs, files, or functions.
+description: Simplify, review, and clean up code across any programming language or AI agent without changing external behavior. Use when the user asks to simplify code, do a code review, clean up dead code or over-engineering, refactor for readability, or run a simplify-style code review pass on diffs, files, or functions.
 ---
 
 # simplify-code
