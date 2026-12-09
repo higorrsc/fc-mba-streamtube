@@ -1,4 +1,83 @@
-# next-frontend — Architecture & `figma-design-to-code` Guide
+# next-frontend — Architecture, Environment & `figma-design-to-code` Guide
+
+## Environment Startup Verification
+
+**Default behavior:** starting the environment means starting **only the container** — **never** start the Next.js dev server (`npm run dev`) unless the user explicitly asks to run/serve the project (e.g., "rode o projeto", "suba o servidor", "run the app").
+
+After starting the container, always confirm it is up before proceeding (commands run from `next-frontend/`, or with `-f next-frontend/compose.yaml` from the repo root):
+
+```bash
+docker compose ps   # next-frontend must show status "running"
+```
+
+Only start the Next.js dev server (`npm run dev`) when the user **explicitly** asks to run the application — never as part of "start the environment".
+
+## Development Environment
+
+This project runs inside Docker (`next-frontend/compose.yaml`, `Dockerfile.dev` with `node:26.13.0-slim`). Always use the container for development:
+
+```bash
+# Start container (from next-frontend/)
+docker compose up -d
+
+# Install dependencies (first time only)
+docker compose exec next-frontend npm install
+
+# Run the dev server (Turbopack)
+docker compose exec next-frontend npm run dev
+```
+
+Services:
+
+- `next-frontend` — Next.js App Router (`node:26.13.0-slim`, workdir `/home/node/app`, volume `.:/home/node/app`), container port `3000` mapped to host port `3001` (`http://localhost:3001`)
+- `extra_hosts` (`host.docker.internal:host-gateway`) — allows server-side code inside `next-frontend` to reach host-exposed services (e.g., `nestjs-api` on `http://host.docker.internal:3000`)
+
+All verification and teardown commands run on the **host machine**:
+
+```bash
+# Verify Next.js is running
+curl -I http://localhost:3001
+
+# Check container logs
+docker compose logs next-frontend
+
+# Tear down the environment
+docker compose down
+```
+
+## Commands
+
+**Strict rule:** every `npm`, `npx`, `node`, `tsc`, and `eslint` command runs **inside the container**, never on the host. Running on the host risks Node version divergence (`node:26.13.0-slim` in container) and produces results that do not reflect the container environment.
+
+### Container-only commands (always prefix with `docker compose exec next-frontend`)
+
+```bash
+npm run dev                              # Dev server with Turbopack
+npm run build                            # Production build to .next/
+npm run start                            # Run production server
+
+npx tsc --noEmit                         # Type-check (required before declaring a task done)
+npm run lint                             # eslint (core-web-vitals + typescript)
+```
+
+### Host-only commands (Docker / connectivity probes)
+
+```bash
+docker compose ps
+docker compose logs next-frontend
+curl -I http://localhost:3001
+```
+
+## Long-running Processes
+
+Commands that never exit (`npm run dev`, `npm run start`) must be run in the background — otherwise the agent blocks indefinitely waiting for the process to return.
+
+## Architecture & Configuration
+
+- **App Router (`app/`):** Server Components by default (`layout.tsx`, `page.tsx`, `login/page.tsx`); isolate interactive state, browser APIs, and event handlers into `"use client"` leaf components (`components/LoginForm.tsx`).
+- **Next.js Config (`next.config.ts`):** `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and Turbopack CSS rule (`*.css` → `@tailwindcss/turbopack`).
+- **TypeScript (`tsconfig.json`):** `target: "ES2017"`, `moduleResolution: "bundler"`, `strict: true`, `noEmit: true`, `jsx: "react-jsx"`, path alias `@/*` → `./*`.
+- **ESLint (`eslint.config.mjs`):** Flat config extending `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`, ignoring `.next/**`, `out/**`, `build/**`, `next-env.d.ts`.
 
 ## 1. Stack & Aliases
 
@@ -44,7 +123,7 @@
 1. Store exported Figma brand/image assets in `public/icons/` (never keep temporary `figma.com/api/mcp/asset/...` URLs) and preserve explicit `width`/`height` on SVGs (avoid `w-full h-full` overrides).
 2. Replace raw Figma typography/color inline styles with `text-*` composite classes and Tailwind semantic utilities (`bg-card`, `border-border`, `bg-input-background`, `text-link`, `<Button>`).
 3. Whenever a new `shadcn/ui` primitive is installed (`npx shadcn@latest add ...`) and has a corresponding component in Figma, inspect the Figma component via `get_design_context` and update the primitive in `components/ui/` to match Figma's tokens, radii, typography, states, and props (and replace `from "cn"` with `from "@/lib/utils"`).
-4. Verify inside `next-frontend/` before finishing: `npx tsc --noEmit && npm run lint && npm run build`.
+4. Verify inside the `next-frontend` container before finishing: `docker compose exec next-frontend sh -c "npx tsc --noEmit && npm run lint && npm run build"`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
