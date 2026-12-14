@@ -299,7 +299,7 @@ Implementar as telas de cadastro, login, confirmação de conta e recuperação 
 
 ### SI-02.4b — Tela de cadastro (`/signup`) — lógica & wiring
 
-**Test Specs:** _pending /plan-test-specs_
+**Test Specs:** see `next-frontend/specs/signup.plan.md`
 **UI Contract:** see `## Technical Specifications` → `### UI Contracts` → `#### Screen: Tela de cadastro`
 
 **Description:** Conectar `SignupForm` ao `react-hook-form` + `zod` (`auth-frontend/TD-04`) e ao endpoint `POST /api/auth/register` (`### API Contracts` → BFF tier), tratando estados de loading, sucesso e mapeamento de erros.
@@ -367,7 +367,7 @@ Implementar as telas de cadastro, login, confirmação de conta e recuperação 
 
 ### SI-02.5b — Tela de login (`/login`) — lógica & wiring
 
-**Test Specs:** _pending /plan-test-specs_
+**Test Specs:** see `next-frontend/specs/login.plan.md`
 **UI Contract:** see `## Technical Specifications` → `### UI Contracts` → `#### Screen: Tela de login`
 
 **Description:** Conectar `LoginForm` ao `react-hook-form` + `zod` (`auth-frontend/TD-04`), ao `POST /api/auth/login`, ao `useAuth()` (`auth-frontend/TD-03`) e ao fluxo inline de reenvio em `403 EMAIL_NOT_CONFIRMED` (`auth-frontend/TD-05`).
@@ -435,7 +435,7 @@ Implementar as telas de cadastro, login, confirmação de conta e recuperação 
 
 ### SI-02.6b — Tela de solicitação de recuperação de senha (`/forgot-password`) — lógica & wiring
 
-**Test Specs:** _pending /plan-test-specs_
+**Test Specs:** see `next-frontend/specs/forgot-password.plan.md`
 **UI Contract:** see `## Technical Specifications` → `### UI Contracts` → `#### Screen: Tela de solicitação de recuperação de senha`
 
 **Description:** Conectar `ForgotPasswordForm` ao `react-hook-form` + `zod` (`auth-frontend/TD-04`) e ao endpoint `POST /api/auth/forgot-password` (`### API Contracts` → BFF tier), exibindo confirmação inline sem enumeração (`auth-backend/TD-10`).
