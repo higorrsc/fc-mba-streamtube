@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 1/21 completed
+**SIs:** 2/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -11,9 +11,10 @@
 
 ### SI-02.0.2 — Tests shadcn batch (checkbox.tsx)
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 4 passing
+- **Observations:**
+  - Used `fireEvent` with explicit `afterEach(cleanup)` instead of `@testing-library/user-event` (not installed in `package.json`).
 
 ### SI-02.0.3 — Custom-ui: icon-button.tsx
 
