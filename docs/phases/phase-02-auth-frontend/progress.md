@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 5/21 completed
+**SIs:** 6/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -36,8 +36,8 @@
 
 ### SI-02.0.6 — Custom-business complex: password-strength-meter
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 2 passing
 - **Observations:** none
 
 ### SI-02.0.7 — Custom-business complex: terms-checkbox
