@@ -4,34 +4,34 @@
 
 `next-frontend` does not own a database or message broker directly; its external boundaries are the backend API (`nestjs-api`), browser session/cookies, and static assets.
 
-| External System                                     | Layer              | Strategy                        | Implementation / Notes                                                                                                                                                 |
-| --------------------------------------------------- | ------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`nestjs-api`** (from BFF Route Handlers & Client) | Vitest Integration | **Fake (`msw/node`)**           | Intercept outbound HTTP requests via `mocks/handlers.ts` and `mocks/server.ts`. Never hit live `nestjs-api` (`http://host.docker.internal:3000`).                      |
-| **`nestjs-api`** (from Playwright E2E)              | Playwright E2E     | **Fake (`page.route()` / MSW)** | Use `page.route()` (or MSW) for fast, deterministic frontend E2E tests. Reserve live `nestjs-api` container calls only for explicit full-stack smoke suites if needed. |
-| **Browser Cookies / Session (`next/headers`)**      | Vitest Integration | **Fake / Mock (`vi.mock`)**     | Mock `cookies()` and `headers()` from `next/headers` in `vitest.setup.ts` or per-test when testing BFF Route Handlers or Server Actions.                               |
-| **Browser Cookies / `localStorage`**                | Playwright E2E     | **Real (Browser Context)**      | Use real browser storage and Playwright `storageState` to persist authenticated sessions across E2E specs without repeating UI login.                                  |
+| External System                                     | Layer              | Strategy                                                               | Implementation / Notes                                                                                                                                                              |
+| --------------------------------------------------- | ------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`nestjs-api`** (from BFF Route Handlers & Client) | Vitest Integration | **Fake (`msw/node` + `openapi-msw`)**                                  | Intercept outbound HTTP requests via `mocks/http.ts`, `mocks/handlers/`, and `mocks/server.ts`. Never hit live `nestjs-api` (`http://host.docker.internal:3000`).                   |
+| **`nestjs-api`** (from Playwright E2E)              | Playwright E2E     | **Fake (server-side `msw/node` via `instrumentation.ts`)**             | Real browser → real Next.js RSC & `/api/**` Route Handlers → upstream `nestjs-api` faked server-side when `MSW_ENABLED=true`. Never use `page.route()` to intercept `/api/**`.       |
+| **Browser Cookies / Session (`next/headers`)**      | Vitest Integration | **Fake / Mock (`vi.mock`)**                                            | Mock `cookies()` and `headers()` from `next/headers` or pass `NextRequest` headers when testing BFF Route Handlers or Server Actions.                                               |
+| **Browser Cookies (`iron-session`)**                | Playwright E2E     | **Real (Browser Context)**                                             | Real `iron-session` cookies are set by `/api/**` Route Handlers in Playwright E2E so auth/session flows are genuinely tested end-to-end.                                            |
 
 ---
 
-## MSW (`msw/node`) Setup Pattern
+## Shared MSW (`msw/node` + `openapi-msw`) Architecture
 
-Per `next-frontend/AGENTS.md` §2 & §7, place MSW files in `mocks/`:
+Per `next-frontend/AGENTS.md` §7, Vitest and Playwright E2E share the exact same `mocks/` upstream handler set:
+
+```ts
+// mocks/http.ts
+import { createOpenApiHttp } from "openapi-msw";
+import { env } from "@/lib/env";
+import type { paths } from "@/lib/api/schema";
+
+export const http = createOpenApiHttp<paths>({ baseUrl: env.API_BASE_URL });
+```
 
 ```ts
 // mocks/handlers.ts
-import { http, HttpResponse } from "msw";
+import type { RequestHandler } from "msw";
+import { domainHandlers } from "./handlers/index";
 
-const API_BASE =
-  process.env.NESTJS_API_URL ?? "http://host.docker.internal:3000";
-
-export const handlers = [
-  http.post(`${API_BASE}/auth/login`, async () => {
-    return HttpResponse.json({
-      accessToken: "mock-jwt-token",
-      user: { id: "user-1", email: "user@example.com" },
-    });
-  }),
-];
+export const handlers: RequestHandler[] = [...domainHandlers];
 ```
 
 ```ts
@@ -42,15 +42,7 @@ import { handlers } from "./handlers";
 export const server = setupServer(...handlers);
 ```
 
-Lifecycle hooks in `vitest.setup.ts`:
+### Vitest vs. E2E Lifecycle
 
-```ts
-import { beforeAll, afterEach, afterAll } from "vitest";
-import { server } from "./mocks/server";
-
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
-```
-
-Using `onUnhandledRequest: "error"` guarantees tests fail immediately if code makes an unmocked outbound HTTP request.
+- **Vitest (`vitest.setup.ts`):** Starts `server.listen({ onUnhandledRequest: "error" })` in `beforeAll`, calls `server.resetHandlers()` in `afterEach`, and `server.close()` in `afterAll`. Any unhandled `fetch` fails the test immediately.
+- **Playwright E2E (`instrumentation.ts`):** When `NEXT_RUNTIME === "nodejs"` and `MSW_ENABLED === "true"`, `register()` dynamically imports `mocks/server.ts` and calls `server.listen({ onUnhandledRequest: "bypass" })`. Per-scenario outcomes use small, reserved trigger fixtures in `mocks/handlers/` (e.g., `email: "conflict@example.com"` → `409`) that do not collide with Vitest fixture values.
