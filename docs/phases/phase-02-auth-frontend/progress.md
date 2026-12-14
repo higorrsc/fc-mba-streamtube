@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 8/21 completed
+**SIs:** 9/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -55,8 +55,8 @@
 
 ### SI-02.2 — BFF Auth Route Handlers, ponte de cookies e refresh single-flight
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 18 passing
 - **Observations:** none
 
 ### SI-02.3 — Fronteira de autenticação, `proxy.ts` e `AuthProvider`
