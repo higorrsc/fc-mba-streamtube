@@ -1,7 +1,7 @@
 # task-next-frontend-foundation — Progress
 
 **Status:** in_progress
-**SIs:** 2/5 completed
+**SIs:** 3/5 completed
 
 ### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
 
@@ -19,9 +19,10 @@
 
 ### SI-3 — Gerar tipos OpenAPI e criar cliente HTTP tipado BFF / Server → NestJS (`lib/api/`)
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 2 passing
+- **Observations:**
+  - Added read-only volume mount `../nestjs-project/openapi.json:/home/node/nestjs-project/openapi.json:ro` in `next-frontend/compose.yaml` so `npm run openapi:types` can resolve `../nestjs-project/openapi.json` from inside the container.
 
 ### SI-4 — Criar base do cliente HTTP tipado Componentes → BFF (`lib/bff/client.ts`)
 
