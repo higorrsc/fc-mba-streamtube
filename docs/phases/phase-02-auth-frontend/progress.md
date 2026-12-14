@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 2/21 completed
+**SIs:** 3/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -18,8 +18,8 @@
 
 ### SI-02.0.3 — Custom-ui: icon-button.tsx
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 4 passing
 - **Observations:** none
 
 ### SI-02.0.4 — Custom-business simple group: back-link
