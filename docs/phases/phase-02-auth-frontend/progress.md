@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 3/21 completed
+**SIs:** 4/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -24,8 +24,8 @@
 
 ### SI-02.0.4 — Custom-business simple group: back-link
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 2 passing
 - **Observations:** none
 
 ### SI-02.0.5 — Custom-business complex: password-visibility-toggle
