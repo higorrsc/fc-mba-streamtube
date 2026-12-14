@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 7/21 completed
+**SIs:** 8/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -48,9 +48,10 @@
 
 ### SI-02.1 — Infra: instalar dependências de formulários e Playwright
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Installed `react-hook-form`, `@hookform/resolvers`, and `@playwright/test` with `--legacy-peer-deps` due to `vitest@5.1.2` `peerOptional` `@types/node@"^22.0.0 || >=24.0.0"` vs `@types/node@^20` in `package.json`.
 
 ### SI-02.2 — BFF Auth Route Handlers, ponte de cookies e refresh single-flight
 
