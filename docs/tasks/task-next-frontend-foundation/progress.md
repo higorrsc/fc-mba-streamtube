@@ -1,7 +1,7 @@
 # task-next-frontend-foundation — Progress
 
 **Status:** in_progress
-**SIs:** 4/5 completed
+**SIs:** 5/5 completed
 
 ### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
 
@@ -32,6 +32,8 @@
 
 ### SI-5 — Configurar Vitest e pilares modulares do MSW (`mocks/`)
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 2 passing
+- **Observations:**
+  - Installed `@testing-library/dom` explicitly as a devDependency (`npm install -D --legacy-peer-deps @testing-library/dom`) because `--legacy-peer-deps` in SI-1 skipped `@testing-library/jest-dom`'s peer dependency.
+  - Configured `test.env` in `next-frontend/vitest.config.ts` via `loadEnv` with local test fallbacks so `vitest.setup.ts` loads `mocks/server` cleanly even when `.env` is absent (e.g., CI).
