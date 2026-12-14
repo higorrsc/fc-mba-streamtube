@@ -1,0 +1,35 @@
+# task-next-frontend-foundation — Progress
+
+**Status:** in_progress
+**SIs:** 1/5 completed
+
+### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
+
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Installed devDependencies with `--legacy-peer-deps` due to `vitest@5.1.2` `peerOptional @types/node@"^22.0.0 || >=24.0.0"` conflicting with existing `@types/node: "^20"` in `next-frontend/package.json`.
+
+### SI-2 — Configurar layout `.env` e validação de variáveis de ambiente (`lib/env.ts`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-3 — Gerar tipos OpenAPI e criar cliente HTTP tipado BFF / Server → NestJS (`lib/api/`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-4 — Criar base do cliente HTTP tipado Componentes → BFF (`lib/bff/client.ts`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-5 — Configurar Vitest e pilares modulares do MSW (`mocks/`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
