@@ -1,7 +1,7 @@
 # task-next-frontend-foundation — Progress
 
 **Status:** in_progress
-**SIs:** 1/5 completed
+**SIs:** 2/5 completed
 
 ### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
 
@@ -12,9 +12,10 @@
 
 ### SI-2 — Configurar layout `.env` e validação de variáveis de ambiente (`lib/env.ts`)
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 5 passing
+- **Observations:**
+  - Installed `vite` explicitly as a devDependency (`npm install -D --legacy-peer-deps vite`) because `--legacy-peer-deps` in SI-1 skipped `vitest@5`'s `vite` peer dependency.
 
 ### SI-3 — Gerar tipos OpenAPI e criar cliente HTTP tipado BFF / Server → NestJS (`lib/api/`)
 
