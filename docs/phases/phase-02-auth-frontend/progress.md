@@ -1,0 +1,130 @@
+# phase-02-auth-frontend — Progress
+
+**Status:** in_progress
+**SIs:** 1/21 completed
+
+### SI-02.0.1 — Infra: install batch shadcn primitives
+
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.0.2 — Tests shadcn batch (checkbox.tsx)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.0.3 — Custom-ui: icon-button.tsx
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.0.4 — Custom-business simple group: back-link
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.0.5 — Custom-business complex: password-visibility-toggle
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.0.6 — Custom-business complex: password-strength-meter
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.0.7 — Custom-business complex: terms-checkbox
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.1 — Infra: instalar dependências de formulários e Playwright
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.2 — BFF Auth Route Handlers, ponte de cookies e refresh single-flight
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.3 — Fronteira de autenticação, `proxy.ts` e `AuthProvider`
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.4.0 — Audit de drift: Tela de cadastro (`/signup`)
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.4a — Tela de cadastro (`/signup`) — visual shell
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.4b — Tela de cadastro (`/signup`) — lógica & wiring
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.5.0 — Audit de drift: Tela de login (`/login`)
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.5a — Tela de login (`/login`) — visual shell
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.5b — Tela de login (`/login`) — lógica & wiring
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.6.0 — Audit de drift: Tela de solicitação de recuperação de senha (`/forgot-password`)
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.6a — Tela de solicitação de recuperação de senha (`/forgot-password`) — visual shell
+
+- **Status:** pending
+- **Tests:** no tests
+- **Observations:** none
+
+### SI-02.6b — Tela de solicitação de recuperação de senha (`/forgot-password`) — lógica & wiring
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.7 — Fluxo de confirmação de conta (`/confirm-account`) e redefinição de senha (`/reset-password`)
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
+
+### SI-02.8 — Suíte E2E Playwright para fluxos de autenticação com `nestjs-api` e Mailpit
+
+- **Status:** pending
+- **Tests:** pending
+- **Observations:** none
