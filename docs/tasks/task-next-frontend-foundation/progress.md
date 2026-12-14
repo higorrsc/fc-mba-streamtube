@@ -1,6 +1,6 @@
 # task-next-frontend-foundation — Progress
 
-**Status:** in_progress
+**Status:** completed
 **SIs:** 5/5 completed
 
 ### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
@@ -37,3 +37,4 @@
 - **Observations:**
   - Installed `@testing-library/dom` explicitly as a devDependency (`npm install -D --legacy-peer-deps @testing-library/dom`) because `--legacy-peer-deps` in SI-1 skipped `@testing-library/jest-dom`'s peer dependency.
   - Configured `test.env` in `next-frontend/vitest.config.ts` via `loadEnv` with local test fallbacks so `vitest.setup.ts` loads `mocks/server` cleanly even when `.env` is absent (e.g., CI).
+  - Used `onUnhandledFrame: "error"` (MSW v3 API replacing `onUnhandledRequest`) in `next-frontend/vitest.setup.ts` so `npx tsc --noEmit` and runtime unhandled-request rejection both pass cleanly.

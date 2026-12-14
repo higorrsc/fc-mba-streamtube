@@ -7,7 +7,7 @@ describe("MSW server integration", () => {
   it("intercepts OpenAPI-typed requests when a handler is registered via server.use", async () => {
     server.use(
       http.get("/health", ({ response }) => {
-        return response(200).json({ status: "ok" });
+        return response(200).json({ status: "ok", details: {} });
       }),
     );
 
@@ -16,7 +16,7 @@ describe("MSW server integration", () => {
 
     expect(response.status).toBe(200);
     expect(error).toBeUndefined();
-    expect(data).toEqual({ status: "ok" });
+    expect(data).toEqual({ status: "ok", details: {} });
   });
 
   it("rejects unhandled requests due to onUnhandledRequest: 'error'", async () => {
