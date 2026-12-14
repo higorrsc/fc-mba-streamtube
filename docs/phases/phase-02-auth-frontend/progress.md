@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 6/21 completed
+**SIs:** 7/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -42,8 +42,8 @@
 
 ### SI-02.0.7 — Custom-business complex: terms-checkbox
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 3 passing
 - **Observations:** none
 
 ### SI-02.1 — Infra: instalar dependências de formulários e Playwright
