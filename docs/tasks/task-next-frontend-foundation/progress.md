@@ -1,7 +1,7 @@
 # task-next-frontend-foundation — Progress
 
 **Status:** in_progress
-**SIs:** 3/5 completed
+**SIs:** 4/5 completed
 
 ### SI-1 — Infra: instalar dependências de env, OpenAPI, Vitest e MSW no `next-frontend/`
 
@@ -26,8 +26,8 @@
 
 ### SI-4 — Criar base do cliente HTTP tipado Componentes → BFF (`lib/bff/client.ts`)
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 3 passing
 - **Observations:** none
 
 ### SI-5 — Configurar Vitest e pilares modulares do MSW (`mocks/`)
