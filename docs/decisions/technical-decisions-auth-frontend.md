@@ -1,7 +1,7 @@
 ---
 scope_type: phase
 related_phases: [2]
-status: pending
+status: decided
 date: 2026-12-14
 scope_description: "Frontend da Fase 02 — telas de cadastro, login, confirmação de conta, recuperação de senha, BFF auth, sessão e E2E"
 covers_capabilities:
@@ -54,7 +54,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option B — reescrever `Path=/auth` → `Path=/api/auth` no BFF preserva a convenção `app/api/*` de `next-frontend/AGENTS.md`, enquanto o refresh single-flight em `bffFetch` evita corridas de rotação que disparariam `TOKEN_REUSE_DETECTED` (`auth-backend/TD-01`).
 
-**Decision:** _[pending]_
+**Decision:** Option B
 
 **Renders in:** frontend-runtime
 
@@ -90,7 +90,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — segue a arquitetura oficial do Next.js 16 (`proxy.ts` otimista sem I/O + `cacheComponents: true` preservado), evita flash de UI e delega a validação real de sessão (e eventual refresh via `TD-01`) para `GET /api/auth/me`.
 
-**Decision:** _[pending]_
+**Decision:** Option A
 
 **Renders in:** frontend-runtime
 
@@ -126,7 +126,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — um `AuthProvider` nativo com React Context atende toda a Fase 02 sem introduzir `@tanstack/react-query` antes de haver múltiplas queries de dados, mantendo uma API (`useAuth()`) que pode ser migrada internamente no futuro se necessário.
 
-**Decision:** _[pending]_
+**Decision:** Option A
 
 **Renders in:** frontend-runtime
 
@@ -162,7 +162,9 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — `react-hook-form` + `@hookform/resolvers/zod` aproveita o `zod` v4 já instalado no projeto e padroniza validação, acessibilidade e mapeamento de `ApiErrorEnvelope` em todos os formulários da fase e das próximas fases.
 
-**Decision:** _[pending]_
+**Decision:** Option A
+
+**Libraries:** react-hook-form, @hookform/resolvers, zod
 
 ---
 
@@ -190,7 +192,7 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — entrega a UX de 1 clique esperada na confirmação de conta mantendo a segurança do `POST` (`auth-backend/TD-07`), com proteção via `useRef` no `useEffect` e fluxo integrado de reenvio no erro `400` e no `403 ACCOUNT_NOT_CONFIRMED` do login.
 
-**Decision:** _[pending]_
+**Decision:** Option A
 
 ---
 
@@ -218,7 +220,9 @@ _Subprojects in scope:_
 
 **Recommendation:** Option A — mantém a pirâmide de testes clara: Vitest + `openapi-msw` testa BFF e componentes de forma isolada e rápida, enquanto Playwright valida os fluxos reais da Fase 02 integrando `next-frontend`, `nestjs-api` e `mailpit`.
 
-**Decision:** _[pending]_
+**Decision:** Option A
+
+**Libraries:** @playwright/test
 
 ---
 
@@ -226,9 +230,9 @@ _Subprojects in scope:_
 
 | ID    | Scope    | Decision                                                 | Recommendation                                                                      | Choice      |
 | ----- | -------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------- |
-| TD-01 | Frontend | Ponte de cookies `httpOnly` (`Path=/auth`) e refresh BFF | Option B: Reescrita `Path=/auth` → `/api/auth` no BFF + refresh single-flight       | _[pending]_ |
-| TD-02 | Frontend | Fronteira de auth e hidratação (`proxy.ts` + Suspense)   | Option A: `proxy.ts` otimista por cookie + hidratação real via `GET /api/auth/me`   | _[pending]_ |
-| TD-03 | Frontend | Gerenciamento de estado de sessão no cliente             | Option A: `AuthProvider` leve com React Context                                     | _[pending]_ |
-| TD-04 | Frontend | Biblioteca de formulários e validação client-side        | Option A: `react-hook-form` + `@hookform/resolvers/zod`                             | _[pending]_ |
-| TD-05 | Frontend | Fluxo de UX na confirmação de conta e reenvio            | Option A: Submissão automática com guarda `useRef` + reenvio inline em erro e `403` | _[pending]_ |
-| TD-06 | Frontend | Estratégia de testes E2E (`Playwright`) na Fase 02       | Option A: Playwright contra `next-frontend` + `nestjs-api` + `mailpit` reais        | _[pending]_ |
+| TD-01 | Frontend | Ponte de cookies `httpOnly` (`Path=/auth`) e refresh BFF | Option B: Reescrita `Path=/auth` → `/api/auth` no BFF + refresh single-flight       | Option B    |
+| TD-02 | Frontend | Fronteira de auth e hidratação (`proxy.ts` + Suspense)   | Option A: `proxy.ts` otimista por cookie + hidratação real via `GET /api/auth/me`   | Option A    |
+| TD-03 | Frontend | Gerenciamento de estado de sessão no cliente             | Option A: `AuthProvider` leve com React Context                                     | Option A    |
+| TD-04 | Frontend | Biblioteca de formulários e validação client-side        | Option A: `react-hook-form` + `@hookform/resolvers/zod`                             | Option A    |
+| TD-05 | Frontend | Fluxo de UX na confirmação de conta e reenvio            | Option A: Submissão automática com guarda `useRef` + reenvio inline em erro e `403` | Option A    |
+| TD-06 | Frontend | Estratégia de testes E2E (`Playwright`) na Fase 02       | Option A: Playwright contra `next-frontend` + `nestjs-api` + `mailpit` reais        | Option A    |
