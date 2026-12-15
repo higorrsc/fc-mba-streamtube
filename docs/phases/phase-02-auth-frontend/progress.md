@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 16/21 completed
+**SIs:** 17/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -113,9 +113,10 @@
 
 ### SI-02.6.0 — Audit de drift: Tela de solicitação de recuperação de senha (`/forgot-password`)
 
-- **Status:** pending
+- **Status:** completed
 - **Tests:** no tests
-- **Observations:** none
+- **Observations:**
+  - Audited against `screen-inventory-phase-02-auth-frontend.md` and DS files on disk (Figma MCP Starter plan rate limit reached).
 
 ### SI-02.6a — Tela de solicitação de recuperação de senha (`/forgot-password`) — visual shell
 
