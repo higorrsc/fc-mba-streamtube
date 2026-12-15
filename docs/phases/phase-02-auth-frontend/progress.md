@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 11/21 completed
+**SIs:** 12/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -76,7 +76,7 @@
 
 ### SI-02.4a — Tela de cadastro (`/signup`) — visual shell
 
-- **Status:** pending
+- **Status:** completed
 - **Tests:** no tests
 - **Observations:** none
 
