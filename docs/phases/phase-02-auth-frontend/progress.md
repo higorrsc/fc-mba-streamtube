@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 20/21 completed
+**SIs:** 21/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -139,6 +139,6 @@
 
 ### SI-02.8 — Suíte E2E Playwright para fluxos de autenticação com `nestjs-api` e Mailpit
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 3 passing (1 session/proxy + 2 live nestjs-api/Mailpit E2E)
 - **Observations:** none
