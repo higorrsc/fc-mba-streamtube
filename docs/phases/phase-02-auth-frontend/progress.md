@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 12/21 completed
+**SIs:** 13/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -82,9 +82,12 @@
 
 ### SI-02.4b — Tela de cadastro (`/signup`) — lógica & wiring
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 8 passing (5 integration + 3 Playwright E2E)
+- **Observations:**
+  - Added `ResizeObserver` polyfill in `vitest.setup.ts` for Radix `Checkbox` in `jsdom`.
+  - Scoped Tailwind v4 scanning in `app/globals.css` (`source("../app")` + `@source "../components"`) to avoid scanning `AGENTS.md` doc snippet `rounded-[var(--radius-*)]`.
+  - Created `instrumentation.ts` and `tests/fixtures.ts` for server-side MSW in Playwright E2E and installed Chromium on host.
 
 ### SI-02.5.0 — Audit de drift: Tela de login (`/login`)
 
