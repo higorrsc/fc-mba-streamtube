@@ -130,3 +130,18 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## OpenAPI Documentation & Frontend Contract Sync
+
+- **Interactive UI:** available at `GET /docs` (Swagger UI) and `GET /docs-json` when `NODE_ENV !== 'production'` or `SWAGGER_ENABLED=true`.
+- **Static export (`nestjs-project/openapi.json`):** run inside the container without starting the HTTP server:
+
+```bash
+docker compose exec nestjs-api npm run openapi:export
+```
+
+- **Frontend type generation (`next-frontend/`):** when `next-frontend/` is initialized, generate static TypeScript types from the exported spec without requiring a running API:
+
+```bash
+npx openapi-typescript ../nestjs-project/openapi.json -o src/types/api.d.ts
+```

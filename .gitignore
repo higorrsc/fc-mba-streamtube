@@ -72,3 +72,6 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+
+# symbolic links
+.claude

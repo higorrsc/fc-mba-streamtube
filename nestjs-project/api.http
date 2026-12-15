@@ -1,0 +1,132 @@
+@baseUrl = http://localhost:3000
+@email = user@example.com
+@password = StrongPass123!
+@newPassword = NewStrongPass123!
+
+# Tokens enviados por e-mail (em desenvolvimento local, consulte o Mailpit em http://localhost:8025)
+@confirmationToken = CttvufFrSQ3KMd-RNqoCSpVZGIQ3xDo9nKCB-Md5_X8
+@resetToken = opaque-reset-token
+
+# ============================================================================
+# Cookies httpOnly (access_token e refresh_token)
+# ----------------------------------------------------------------------------
+# A API define "access_token" (Path=/) e "refresh_token" (Path=/auth) via
+# header Set-Cookie nas respostas de POST /auth/login e POST /auth/refresh.
+#
+# No VS Code REST Client (humao.rest-client):
+# - As variáveis @... no topo NÃO são preenchidas visualmente no editor após
+#   uma requisição; o REST Client armazena os cookies automaticamente em memória
+#   (Cookie Jar) quando você executa "login" ou "refresh".
+# - Basta executar "login" e, em seguida, clicar em "Send Request" em "me",
+#   "refresh" ou "logout" — os cookies serão enviados automaticamente.
+# - Caso precise enviar manualmente (sem Cookie Jar), copie o valor de
+#   access_token=... ou refresh_token=... do header Set-Cookie da resposta e
+#   cole na linha Cookie comentada de cada requisição.
+# ============================================================================
+
+### ============================================================================
+### 1. Health & Docs
+### ============================================================================
+
+### Root (Hello)
+GET {{baseUrl}}/
+
+### Health Check (API + PostgreSQL)
+GET {{baseUrl}}/health
+
+### OpenAPI Spec JSON (Swagger UI disponível em http://localhost:3000/docs)
+GET {{baseUrl}}/docs-json
+
+### ============================================================================
+### 2. Registro e Confirmação de Conta
+### ============================================================================
+
+### Registrar novo usuário e canal padrão (201 Created)
+# @name register
+# Rate limit: 5 req/min
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Reenviar e-mail de confirmação (204 No Content)
+# Rate limit: 3 req/min
+POST {{baseUrl}}/auth/confirmations/resend
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Confirmar conta com token de uso único (204 No Content)
+# Rate limit: 10 req/min
+POST {{baseUrl}}/auth/confirmations
+Content-Type: application/json
+
+{
+  "token": "{{confirmationToken}}"
+}
+
+### ============================================================================
+### 3. Autenticação e Sessão (Cookies httpOnly: access_token e refresh_token)
+### ============================================================================
+
+### Login — captura access_token e refresh_token via Set-Cookie (200 OK)
+# @name login
+# Rate limit: 5 req/min
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Obter usuário autenticado e canal (200 OK)
+# @name me
+# Usa automaticamente o cookie access_token capturado de "login" ou "refresh".
+# Para envio manual sem Cookie Jar, descomente a linha Cookie abaixo:
+# Cookie: access_token=<cole_o_jwt_aqui>
+GET {{baseUrl}}/auth/me
+
+### Renovar sessão / rotacionar refresh token (204 No Content)
+# @name refresh
+# Rate limit: 20 req/min
+# Usa automaticamente o cookie refresh_token e atualiza access_token + refresh_token.
+# Para envio manual sem Cookie Jar, descomente a linha Cookie abaixo:
+# Cookie: refresh_token=<cole_o_refresh_token_aqui>
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+### Logout — revoga família de refresh tokens e limpa cookies (204 No Content)
+# @name logout
+# Para envio manual sem Cookie Jar, descomente a linha Cookie abaixo:
+# Cookie: refresh_token=<cole_o_refresh_token_aqui>
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+### ============================================================================
+### 4. Redefinição de Senha
+### ============================================================================
+
+### Solicitar e-mail de redefinição de senha (204 No Content)
+# Rate limit: 3 req/min
+POST {{baseUrl}}/auth/password-resets
+Content-Type: application/json
+
+{
+  "email": "{{email}}"
+}
+
+### Confirmar redefinição de senha e revogar todas as sessões (204 No Content)
+# Rate limit: 5 req/min
+POST {{baseUrl}}/auth/password-resets/confirm
+Content-Type: application/json
+
+{
+  "token": "{{resetToken}}",
+  "password": "{{newPassword}}"
+}

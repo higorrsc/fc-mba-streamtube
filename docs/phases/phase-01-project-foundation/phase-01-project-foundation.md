@@ -1,3 +1,13 @@
+---
+kind: phase
+name: phase-01-project-foundation
+test_specs_aware: true
+sources_mtime:
+  docs/phases/phase-01-project-foundation/context.md: "2026-12-09 09:53:04.813355044 -0300"
+  docs/phases/phase-01-project-foundation/library-refs.md: "2026-12-09 09:53:04.821355042 -0300"
+  docs/decisions/technical-decisions-project-foundation.md: "2026-12-09 09:44:32.378746748 -0300"
+---
+
 # Phase 01 — Configuração Base do Projeto
 
 ## Objective
@@ -182,7 +192,7 @@ Estabelecer a fundação do monorepo StreamTube com ambiente Docker Compose func
 **Technical actions:**
 
 - Update root `AGENTS.md` to reference NestJS 12 (`^12.0.1`) instead of NestJS 11.
-- Update `nestjs-project/AGENTS.md` to replace Jest, ESLint, and `noImplicitAny off` references with Vitest 4 (`fileParallelism: false`, `vitest.config.ts`, `vitest.config.e2e.ts`), `oxlint`, `strict: true`, `nestjs-project/.env`, and the `migration:*` and `seed` commands, removing stale `.claude/rules/nestjs-testing.md` references.
+- Update `nestjs-project/AGENTS.md` to replace Jest, ESLint, and `noImplicitAny off` references with Vitest 4 (`fileParallelism: false`, `vitest.config.ts`, `vitest.config.e2e.ts`), `oxlint`, `strict: true`, `nestjs-project/.env`, and the `migration:*` and `seed` commands, removing stale `.agents/rules/nestjs-testing.md` references.
 - Update `.agents/skills/testing-guide-nestjs-project/SKILL.md` to reference NestJS 12 + Vitest 4 instead of NestJS 11 + Jest 30 + ts-jest 29.
 
 **Dependencies:** SI-01.6
