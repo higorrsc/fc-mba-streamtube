@@ -41,8 +41,6 @@ export function ConfirmAccountView() {
 
   React.useEffect(() => {
     if (!token) {
-      setState("error");
-      setErrorMessage("Confirmation token is missing or invalid.");
       return;
     }
 

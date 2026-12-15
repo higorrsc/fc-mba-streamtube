@@ -1,6 +1,6 @@
 # phase-02-auth-frontend — Progress
 
-**Status:** in_progress
+**Status:** completed
 **SIs:** 21/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
