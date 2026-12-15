@@ -16,54 +16,47 @@ export interface AuthContextValue {
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
 
+async function fetchSessionUser(): Promise<AuthUser | null> {
+  try {
+    const { data, response } = await bffFetch<AuthUser>("/api/auth/me", {
+      method: "GET",
+    });
+    return response.ok && data ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<AuthUser | null>(null);
   const [status, setStatus] = React.useState<AuthStatus>("loading");
 
-  const refreshSession = React.useCallback(async () => {
-    const { data, response } = await bffFetch<AuthUser>("/api/auth/me", {
-      method: "GET",
-    });
-
-    if (response.ok && data) {
-      setUser(data);
-      setStatus("authenticated");
-      return;
-    }
-
-    setUser(null);
-    setStatus("unauthenticated");
+  const applySessionUser = React.useCallback((nextUser: AuthUser | null) => {
+    setUser(nextUser);
+    setStatus(nextUser ? "authenticated" : "unauthenticated");
   }, []);
+
+  const refreshSession = React.useCallback(async () => {
+    applySessionUser(await fetchSessionUser());
+  }, [applySessionUser]);
 
   const clearSession = React.useCallback(() => {
-    setUser(null);
-    setStatus("unauthenticated");
-  }, []);
+    applySessionUser(null);
+  }, [applySessionUser]);
 
   React.useEffect(() => {
     let active = true;
 
-    bffFetch<AuthUser>("/api/auth/me", { method: "GET" })
-      .then(({ data, response }) => {
-        if (!active) return;
-        if (response.ok && data) {
-          setUser(data);
-          setStatus("authenticated");
-        } else {
-          setUser(null);
-          setStatus("unauthenticated");
-        }
-      })
-      .catch(() => {
-        if (!active) return;
-        setUser(null);
-        setStatus("unauthenticated");
-      });
+    fetchSessionUser().then((nextUser) => {
+      if (active) {
+        applySessionUser(nextUser);
+      }
+    });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [applySessionUser]);
 
   const value = React.useMemo<AuthContextValue>(
     () => ({

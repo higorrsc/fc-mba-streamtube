@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@/lib/api/schema";
-import { bffFetch } from "@/lib/bff/client";
+import { bffFetch, formatApiErrorMessage } from "@/lib/bff/client";
 import { loginSchema, type LoginFormValues } from "@/lib/auth/schemas";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -83,11 +83,11 @@ export function LoginForm() {
       }
 
       if (response.status === 400 && error?.error === "VALIDATION_ERROR") {
-        const msg = Array.isArray(error.message)
-          ? error.message.join(", ")
-          : error.message;
         setError("root.serverError", {
-          message: msg || "Please check your login details.",
+          message: formatApiErrorMessage(
+            error,
+            "Please check your login details.",
+          ),
         });
         return;
       }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { bffFetch } from "@/lib/bff/client";
+import { bffFetch, formatApiErrorMessage } from "@/lib/bff/client";
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
@@ -65,10 +65,9 @@ export function ConfirmAccountView() {
           return;
         }
         if (response.status === 400) {
-          const msg = Array.isArray(error?.message)
-            ? error.message.join(", ")
-            : error?.message;
-          setErrorMessage(msg || "Confirmation token is invalid.");
+          setErrorMessage(
+            formatApiErrorMessage(error, "Confirmation token is invalid."),
+          );
           return;
         }
         if (response.status === 429) {
@@ -102,10 +101,9 @@ export function ConfirmAccountView() {
       }
 
       if (response.status === 400 && error?.error === "VALIDATION_ERROR") {
-        const msg = Array.isArray(error.message)
-          ? error.message.join(", ")
-          : error.message;
-        setError("email", { message: msg || "Enter a valid email address" });
+        setError("email", {
+          message: formatApiErrorMessage(error, "Enter a valid email address"),
+        });
         return;
       }
 

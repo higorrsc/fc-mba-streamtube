@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@/lib/api/schema";
-import { bffFetch } from "@/lib/bff/client";
+import { bffFetch, formatApiErrorMessage } from "@/lib/bff/client";
 import { signupSchema, type SignupFormValues } from "@/lib/auth/schemas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,11 +71,11 @@ export function SignupForm() {
       }
 
       if (response.status === 400 && error?.error === "VALIDATION_ERROR") {
-        const msg = Array.isArray(error.message)
-          ? error.message.join(", ")
-          : error.message;
         setError("root.serverError", {
-          message: msg || "Please check your registration details.",
+          message: formatApiErrorMessage(
+            error,
+            "Please check your registration details.",
+          ),
         });
         return;
       }
@@ -247,7 +247,6 @@ export function SignupForm() {
       <Button
         type="submit"
         loading={isSubmitting}
-        disabled={isSubmitting}
         className="w-full"
       >
         Create account

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { bffFetch } from "@/lib/bff/client";
+import { bffFetch, formatApiErrorMessage } from "@/lib/bff/client";
 import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
@@ -43,11 +43,8 @@ export function ForgotPasswordForm() {
       }
 
       if (response.status === 400 && error?.error === "VALIDATION_ERROR") {
-        const msg = Array.isArray(error.message)
-          ? error.message.join(", ")
-          : error.message;
         setError("email", {
-          message: msg || "Enter a valid email address",
+          message: formatApiErrorMessage(error, "Enter a valid email address"),
         });
         return;
       }

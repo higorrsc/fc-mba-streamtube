@@ -1,12 +1,13 @@
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
   className?: string;
 }
 
-export function BrandLogo({ className = "" }: BrandLogoProps) {
+export function BrandLogo({ className }: BrandLogoProps) {
   return (
-    <div className={`flex items-center gap-[var(--spacing-2)] ${className}`.trim()}>
+    <div className={cn("flex items-center gap-[var(--spacing-2)]", className)}>
       <Image
         src="/icons/streamtube-logo.svg"
         alt="StreamTube"

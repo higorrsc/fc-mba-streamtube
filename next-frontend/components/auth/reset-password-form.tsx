@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { bffFetch } from "@/lib/bff/client";
+import { bffFetch, formatApiErrorMessage } from "@/lib/bff/client";
 import {
   resetPasswordSchema,
   type ResetPasswordFormValues,
@@ -59,12 +59,11 @@ export function ResetPasswordForm() {
       }
 
       if (response.status === 400) {
-        const msg = Array.isArray(error?.message)
-          ? error.message.join(", ")
-          : error?.message;
         setError("root.serverError", {
-          message:
-            msg || "This password reset link is invalid or has expired.",
+          message: formatApiErrorMessage(
+            error,
+            "This password reset link is invalid or has expired.",
+          ),
         });
         return;
       }

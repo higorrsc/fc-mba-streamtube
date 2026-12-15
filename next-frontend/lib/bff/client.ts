@@ -2,6 +2,16 @@ import type { components } from "../api/schema";
 
 export type ApiErrorEnvelope = components["schemas"]["ApiErrorEnvelope"];
 
+export function formatApiErrorMessage(
+  error: ApiErrorEnvelope | undefined,
+  fallback: string,
+): string {
+  const msg = Array.isArray(error?.message)
+    ? error.message.join(", ")
+    : error?.message;
+  return msg || fallback;
+}
+
 const REFRESH_EXCLUDED_PATHS = new Set([
   "/api/auth/refresh",
   "/api/auth/logout",
