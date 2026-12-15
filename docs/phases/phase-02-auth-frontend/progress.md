@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 19/21 completed
+**SIs:** 20/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -133,8 +133,8 @@
 
 ### SI-02.7 — Fluxo de confirmação de conta (`/confirm-account`) e redefinição de senha (`/reset-password`)
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 7 passing
 - **Observations:** none
 
 ### SI-02.8 — Suíte E2E Playwright para fluxos de autenticação com `nestjs-api` e Mailpit
