@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 9/21 completed
+**SIs:** 10/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -61,9 +61,11 @@
 
 ### SI-02.3 — Fronteira de autenticação, `proxy.ts` e `AuthProvider`
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 7 passing
+- **Observations:**
+  - Guarded `env.API_BASE_URL` in `mocks/http.ts` when `typeof window !== "undefined"` so `vitest.setup.ts` can load `mocks/server.ts` in `jsdom` tests.
+  - Added `"__tests__/**/*.spec.ts"` to the `node` project `include` list in `vitest.config.ts`.
 
 ### SI-02.4.0 — Audit de drift: Tela de cadastro (`/signup`)
 

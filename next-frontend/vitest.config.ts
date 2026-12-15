@@ -24,6 +24,7 @@ export default defineConfig({
           name: "node",
           environment: "node",
           include: [
+            "__tests__/**/*.spec.ts",
             "app/api/**/*.spec.ts",
             "app/api/**/*.integration.spec.ts",
             "lib/**/*.spec.ts",
