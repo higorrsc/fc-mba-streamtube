@@ -95,3 +95,52 @@ plan_mtime: "2026-12-14T20:21:51-03:00"
   - drop variant override: `dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40` (conflicts with dual-mode tokens)
   - drop variant override: `dark:data-checked:bg-primary` (conflicts with dual-mode tokens)
 - **Prior:** _(none)_
+
+
+## Screen: login — audited at SI-02.5.0 (2026-12-14)
+
+**Quick scan:** 5 alinhado · 1 drift menor · 0 drift relevante · 0 ausente
+
+- Card (`card.tsx`) → `alinhado`
+- BrandLogo (`BrandLogo.tsx`) → `drift menor` (exception)
+- Label (`label.tsx`) → `alinhado`
+- Input (`input.tsx`) → `alinhado`
+- Button (`button.tsx`) → `alinhado`
+- AuthFooter (`auth-footer.tsx`) → `alinhado`
+
+### next-frontend/components/ui/card.tsx — Card
+
+- **Status:** alinhado
+- **Decision:** `skip`
+- **Prior:** "skip at SI-02.4.0 honored"
+
+### next-frontend/components/BrandLogo.tsx — BrandLogo
+
+- **Status:** drift menor
+- **Decision:** `exception`
+  - reason: existing component lives at `components/BrandLogo.tsx` (using `/icons/streamtube-logo.svg` via `next/image`) rather than `components/auth/brand-logo.tsx` / `components/icons/streamtube-icon.tsx`; reuse directly without breaking existing callers (`app/login` / `app/page.tsx`).
+- **Prior:** "exception at SI-02.4.0 — 'existing component lives at components/BrandLogo.tsx rather than components/auth/brand-logo.tsx'"
+
+### next-frontend/components/ui/label.tsx — Label
+
+- **Status:** alinhado
+- **Decision:** `skip`
+- **Prior:** "skip at SI-02.4.0 honored"
+
+### next-frontend/components/ui/input.tsx — Input
+
+- **Status:** alinhado
+- **Decision:** `skip`
+- **Prior:** "skip at SI-02.4.0 honored"
+
+### next-frontend/components/ui/button.tsx — Button
+
+- **Status:** alinhado
+- **Decision:** `skip`
+- **Prior:** "skip at SI-02.4.0 honored"
+
+### next-frontend/components/auth/auth-footer.tsx — AuthFooter
+
+- **Status:** alinhado
+- **Decision:** `skip`
+- **Prior:** "create at SI-02.4.0 honored"
