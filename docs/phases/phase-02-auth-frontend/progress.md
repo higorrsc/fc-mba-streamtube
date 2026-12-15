@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 14/21 completed
+**SIs:** 15/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -98,9 +98,11 @@
 
 ### SI-02.5a — Tela de login (`/login`) — visual shell
 
-- **Status:** pending
+- **Status:** completed
 - **Tests:** no tests
-- **Observations:** none
+- **Observations:**
+  - Fixed pre-existing `onUnhandledRequest` → `onUnhandledFrame` in `next-frontend/instrumentation.ts` (from `SI-02.4b`) so `tsc --noEmit` and `npm run build` pass.
+  - Legacy `next-frontend/components/LoginForm.tsx` is no longer imported by `app/login/page.tsx` (kept untouched as out-of-scope).
 
 ### SI-02.5b — Tela de login (`/login`) — lógica & wiring
 
