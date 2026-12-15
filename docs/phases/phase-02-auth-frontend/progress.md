@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 15/21 completed
+**SIs:** 16/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -106,9 +106,10 @@
 
 ### SI-02.5b — Tela de login (`/login`) — lógica & wiring
 
-- **Status:** pending
-- **Tests:** pending
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 8 passing (5 integration + 3 Playwright E2E)
+- **Observations:**
+  - Wrapped `<LoginForm />` in `<Suspense>` in `next-frontend/app/login/page.tsx` for `useSearchParams()` compatibility with Next.js 16 `cacheComponents`.
 
 ### SI-02.6.0 — Audit de drift: Tela de solicitação de recuperação de senha (`/forgot-password`)
 

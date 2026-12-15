@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AuthFooter } from "@/components/auth/auth-footer";
 import { LoginForm } from "@/components/auth/login-form";
@@ -20,7 +21,9 @@ export default function LoginPage() {
             Sign in
           </h1>
 
-          <LoginForm />
+          <Suspense fallback={null}>
+            <LoginForm />
+          </Suspense>
 
           <AuthFooter
             prompt="Don't have an account?"
