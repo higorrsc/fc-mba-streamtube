@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 18/21 completed
+**SIs:** 19/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -127,8 +127,8 @@
 
 ### SI-02.6b — Tela de solicitação de recuperação de senha (`/forgot-password`) — lógica & wiring
 
-- **Status:** pending
-- **Tests:** pending
+- **Status:** completed
+- **Tests:** 6 passing (4 integration + 2 Playwright E2E)
 - **Observations:** none
 
 ### SI-02.7 — Fluxo de confirmação de conta (`/confirm-account`) e redefinição de senha (`/reset-password`)
