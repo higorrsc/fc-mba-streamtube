@@ -1,7 +1,7 @@
 # phase-02-auth-frontend — Progress
 
 **Status:** in_progress
-**SIs:** 17/21 completed
+**SIs:** 18/21 completed
 
 ### SI-02.0.1 — Infra: install batch shadcn primitives
 
@@ -120,9 +120,10 @@
 
 ### SI-02.6a — Tela de solicitação de recuperação de senha (`/forgot-password`) — visual shell
 
-- **Status:** pending
+- **Status:** completed
 - **Tests:** no tests
-- **Observations:** none
+- **Observations:**
+  - Used `AuthFooter` with `"Remember your password?"` / `"Sign in"` → `/login` (resolving the Figma `"Sign up"` copy inconsistency noted in the screen inventory).
 
 ### SI-02.6b — Tela de solicitação de recuperação de senha (`/forgot-password`) — lógica & wiring
 
