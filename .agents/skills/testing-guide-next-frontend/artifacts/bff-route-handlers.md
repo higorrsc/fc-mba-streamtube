@@ -7,7 +7,7 @@
 ## What to test
 
 - **HTTP contract & status mapping:** `200`/`201` success payloads, `400` malformed request body, `401`/`403` upstream auth failures, `500`/`502` upstream errors from `nestjs-api`.
-- **Header & cookie handling:** forwarding auth headers/cookies to `nestjs-api`, setting `Set-Cookie` on login/logout responses.
+- **Header & cookie handling:** forwarding auth headers/cookies to `nestjs-api`, setting `Set-Cookie` / `iron-session` cookies on login/logout responses.
 - **Dynamic route `params`:** in Next.js 16, `params` is a `Promise<...>` passed as the second handler argument.
 
 ## Layer assignment
@@ -18,14 +18,13 @@
 
 ## Setup pattern
 
-Place tests in `app/api/<route>/__tests__/route.integration.spec.ts`. Per `next-frontend/AGENTS.md` §7, **invoke the exported handler function directly** and **intercept outbound `nestjs-api` calls with `msw/node`** (`mocks/server.ts`). Never call the live `nestjs-api` or spin up an HTTP server.
+Place tests in `app/api/<route>/__tests__/route.integration.spec.ts`. `vitest.config.ts` already routes `app/api/**/*.integration.spec.ts` to the `node` project. Per `next-frontend/AGENTS.md` §7, **invoke the exported handler function directly** and **intercept outbound `nestjs-api` calls with `msw/node`** using `http` from `@/mocks/http` and `server` from `@/mocks/server`.
 
 ```ts
 // app/api/auth/login/__tests__/route.integration.spec.ts
-// @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
-import { http, HttpResponse } from "msw";
+import { http } from "@/mocks/http";
 import { server } from "@/mocks/server";
 import { POST } from "../route";
 
@@ -46,11 +45,12 @@ describe("POST /api/auth/login", () => {
 
   it("propagates 401 when nestjs-api rejects credentials", async () => {
     server.use(
-      http.post("http://host.docker.internal:3000/auth/login", () => {
-        return HttpResponse.json(
-          { message: "Invalid credentials" },
-          { status: 401 },
-        );
+      http.post("/auth/login", ({ response }) => {
+        return response(401).json({
+          statusCode: 401,
+          error: "UNAUTHORIZED",
+          message: "Invalid credentials",
+        });
       }),
     );
 
@@ -76,4 +76,4 @@ describe("POST /api/auth/login", () => {
 
 ## Examples from project
 
-- None yet (`app/api/` not yet created). Planned first usage: BFF `/api/auth/login` integrating `LoginForm.tsx` with `nestjs-api` (`/auth/login`).
+- None yet (`app/api/` not yet created). Planned first usage: BFF `/api/auth/login` integrating `LoginForm.tsx` and `createApiClient` with `nestjs-api` (`/auth/login`).

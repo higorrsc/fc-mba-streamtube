@@ -1,4 +1,4 @@
 import type { RequestHandler } from "msw";
+import { authHandlers } from "./auth";
 
-// Future phases register domain handler arrays here (e.g., ...authHandlers)
-export const domainHandlers: RequestHandler[] = [];
+export const domainHandlers: RequestHandler[] = [...authHandlers];

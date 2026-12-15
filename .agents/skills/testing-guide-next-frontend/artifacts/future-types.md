@@ -9,7 +9,7 @@ Proactive testing rules for common Next.js 16 / React 19 artifact types as the c
 ## 1. Custom Hooks (`hooks/use*.ts`)
 
 - **What to test:** State transitions, derived values, debouncing/timers, error/retry handling, and side-effect cleanup.
-- **Layer:** Unit (`hooks/__tests__/use<Name>.spec.ts(x)`) using `renderHook` from `@testing-library/react` (plus `msw/node` if the hook fetches).
+- **Layer:** Unit (`hooks/__tests__/use<Name>.spec.ts(x)`) using `renderHook` from `@testing-library/react` (plus `msw/node` if the hook fetches). Remember to add `hooks/**/*.spec.{ts,tsx}` to the `jsdom` project in `vitest.config.ts` if not already included.
 - **When to skip:** Thin hooks that only wrap a single `useContext` or `useState` without branching.
 
 ```ts
@@ -35,11 +35,11 @@ describe("useDebounce", () => {
 
 ---
 
-## 2. Client API / Data Fetchers (`lib/api/*.ts`, `services/*.ts`)
+## 2. Server-Side MSW Bootstrap (`instrumentation.ts`)
 
-- **What to test:** Request URL/query construction, auth header injection, response transformation, and typed error mapping on `4xx`/`5xx`.
-- **Layer:** Integration (`lib/api/__tests__/<client>.integration.spec.ts`) using `msw/node`.
-- **When to skip:** One-line `fetch(url)` wrappers with no error mapping or transformation.
+- **What to test:** When `NEXT_RUNTIME === "nodejs"` and `MSW_ENABLED === "true"`, `register()` dynamically imports `mocks/server.ts` and calls `server.listen({ onUnhandledRequest: "bypass" })`.
+- **Layer:** Unit (`__tests__/instrumentation.spec.ts`) for the `MSW_ENABLED` / `NEXT_RUNTIME` guard + Playwright E2E (`tests/*.e2e.spec.ts`) exercising real RSC and BFF Route Handler calls against `mocks/server.ts`.
+- **When to skip:** Do not hardcode `onUnhandledRequest: "error"` in `instrumentation.ts` — Next.js internal/dev requests must bypass MSW.
 
 ---
 

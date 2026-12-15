@@ -8,11 +8,12 @@
 
 | Dependency Type                                                               | In Vitest (Unit / Integration) | Why                                                                                                    |
 | ----------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| **Outbound HTTP to `nestjs-api`**                                             | **Mock via `msw/node`**        | Exercises real `fetch`, headers, status checks, and JSON parsing without hitting a live backend.       |
+| **Outbound HTTP to `nestjs-api`**                                             | **Mock via `msw/node` + `openapi-msw`** | Exercises real `fetch`, headers, status checks, and OpenAPI schema types without hitting a live backend. |
 | **Next.js runtime modules (`next/navigation`, `next/headers`, `next/cache`)** | **Mock via `vi.mock`**         | `useRouter`, `cookies()`, `headers()`, and `revalidatePath()` throw outside a Next.js request context. |
-| **Configured utilities & styling libs (`cn` in `lib/utils.ts`, `cva`)**       | **Use REAL**                   | `createCn` in `lib/utils.ts` encodes custom Tailwind v4 token rules; mocking hides real bugs.          |
+| **Configured utilities & styling libs (`cn` in `lib/utils.ts`, `cva`, `env`)**| **Use REAL**                   | `createCn` and `createEnv` encode project-specific contracts; mocking hides real bugs.                 |
 | **Child UI primitives (`Button`, `Input`, `Label`, `Card`)**                  | **Use REAL**                   | Mocking child components turns component integration tests into brittle wiring tests.                  |
-| **Global `fetch`**                                                            | **Do NOT mock with `vi.fn()`** | `vi.fn()` bypasses `Request`/`Response` construction and header handling; use `msw/node` instead.      |
+| **Global `fetch` in BFF Route Handlers / Client Components**                  | **Do NOT mock with `vi.fn()`** | `vi.fn()` bypasses `Request`/`Response` construction and header handling; use `msw/node` instead.      |
+| **Global `fetch` in low-level `fetch` wrapper unit tests (`lib/bff/client.ts`, `lib/api/client.ts`)** | **Acceptable (`vi.stubGlobal`)** | When unit testing the `fetch` wrapper itself in isolation, stubbing `fetch` with `vi.unstubAllGlobals()` in `afterEach` is clean and focused. |
 
 ---
 
